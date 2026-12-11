@@ -21,6 +21,10 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      # Cria a página da versão antes de enviar os arquivos, para não sair duplicada.
+      - run: gh release create ${{ github.ref_name }} --title "Leve ${{ github.ref_name }}" --notes "Versão ${{ github.ref_name }} do Leve."
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - run: npm run release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
