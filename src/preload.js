@@ -6,7 +6,13 @@ const on = (ch, fn) => ipcRenderer.on(ch, (_e, data) => fn(data));
 contextBridge.exposeInMainWorld('leve', {
   stats: () => invoke('stats'),
   apps: { list: () => invoke('apps:list'), close: (p) => invoke('apps:close', p), closeAdmin: (p) => invoke('apps:closeAdmin', p) },
-  startup: { list: () => invoke('startup:list'), set: (item, en) => invoke('startup:set', item, en) },
+  startup: {
+    list: () => invoke('startup:list'),
+    set: (item, en) => invoke('startup:set', item, en),
+    add: () => invoke('startup:add'),
+    remove: (item) => invoke('startup:remove', item)
+  },
+  relaunchAdmin: () => invoke('app:relaunchAdmin'),
   programs: { list: () => invoke('programs:list'), uninstall: (id) => invoke('programs:uninstall', id) },
   icon: (file) => invoke('icon', file),
   info: () => invoke('app:info'),

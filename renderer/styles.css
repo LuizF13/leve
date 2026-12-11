@@ -154,6 +154,15 @@ kbd { font-family: var(--font); font-size: 11px; color: var(--mid); background: 
 .membar { width: 96px; height: 6px; border-radius: 6px; background: var(--canvas); overflow: hidden; flex: none; }
 .membar span { display: block; height: 100%; background: var(--ink-soft); border-radius: 6px; }
 .empty { color: var(--mid); padding: 32px; text-align: center; }
+.list-section { font-size: 12px; font-weight: 500; letter-spacing: 0.05em; text-transform: uppercase; color: var(--mid); padding: 14px 12px 6px; }
+.list-section:first-child { padding-top: 4px; }
+.list-section + .row::before { display: none; }
+.head-title { display: flex; align-items: center; gap: 10px; }
+.dot { width: 6px; height: 6px; border-radius: 50%; background: #4ade80; display: inline-block; }
+
+.admin-card { background: var(--paper); border-radius: 18px; padding: 14px; box-shadow: var(--shadow-card); display: flex; flex-direction: column; gap: 4px; }
+.admin-card strong { font-size: 13px; font-weight: 600; }
+.admin-card small { color: var(--mid); font-size: 12px; line-height: 1.4; }
 
 /* ---------- Badges ---------- */
 .badge { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 500; line-height: 1.33; padding: 2px 8px; border-radius: var(--r-pill); flex: none; white-space: nowrap; }

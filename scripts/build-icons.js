@@ -30,7 +30,8 @@ const WANT = {
   bolt: 'bolt-linear',
   box: 'box-linear',
   chevron: 'alt-arrow-right-linear',
-  power: 'power-linear'
+  power: 'power-linear',
+  plus: 'add-circle-linear'
 };
 
 function lookup(name) {

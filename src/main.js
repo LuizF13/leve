@@ -1,4 +1,4 @@
-const { app, BrowserWindow, ipcMain, nativeTheme, nativeImage, shell } = require('electron');
+const { app, BrowserWindow, ipcMain, nativeTheme, nativeImage, shell, dialog } = require('electron');
 const fs = require('fs');
 const path = require('path');
 const os = require('os');
@@ -114,10 +114,29 @@ ipcMain.handle('apps:close', safe((pids) => sys.closeApp(pids)));
 ipcMain.handle('apps:closeAdmin', safe((pids) => sys.closeAppElevated(pids)));
 ipcMain.handle('startup:list', safe(() => sys.listStartup()));
 ipcMain.handle('startup:set', safe((item, enable) => sys.setStartup(item, enable)));
+ipcMain.handle('startup:add', safe(async () => {
+  const r = await dialog.showOpenDialog(win, {
+    title: 'Escolha o programa que vai abrir junto com o Windows',
+    defaultPath: process.env.ProgramFiles || 'C:\\Program Files',
+    filters: [{ name: 'Programas', extensions: ['exe'] }],
+    properties: ['openFile']
+  });
+  if (r.canceled || !r.filePaths[0]) return { canceled: true };
+  return sys.addStartup(r.filePaths[0]);
+}));
+ipcMain.handle('startup:remove', safe((item) => sys.removeStartup(item)));
+ipcMain.handle('app:relaunchAdmin', safe(async () => {
+  if (sys.isAdmin()) return true;
+  app.releaseSingleInstanceLock();
+  const ok = await sys.startElevated(process.execPath, process.argv.slice(1), process.cwd());
+  if (ok) { app.quit(); return true; }
+  app.requestSingleInstanceLock();
+  throw new Error('Permissão de administrador negada.');
+}));
 ipcMain.handle('programs:list', safe(() => sys.listPrograms()));
 ipcMain.handle('programs:uninstall', safe((id) => sys.uninstallProgram(id)));
 ipcMain.handle('icon', safe((file) => iconFor(file)));
-ipcMain.handle('app:info', safe(() => ({ version: app.getVersion(), packaged: app.isPackaged, dark: nativeTheme.shouldUseDarkColors })));
+ipcMain.handle('app:info', safe(() => ({ version: app.getVersion(), packaged: app.isPackaged, admin: sys.isAdmin() })));
 
 ipcMain.on('window:minimize', () => win?.minimize());
 ipcMain.on('window:maximize', () => (win?.isMaximized() ? win.unmaximize() : win?.maximize()));
@@ -151,7 +170,9 @@ ipcMain.handle('update:check', safe(async () => {
 }));
 ipcMain.on('update:install', () => { if (updater) updater.quitAndInstall(false, true); });
 
-app.whenReady().then(() => {
+app.whenReady().then(async () => {
+  sys.setDataDir(app.getPath('userData'));
+  await sys.detectAdmin().catch(() => false);
   createWindow();
   win.webContents.once('did-finish-load', setupUpdater);
 });

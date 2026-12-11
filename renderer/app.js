@@ -3,6 +3,7 @@ const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const icon = (name) => `<i data-icon="${name}">${ICONS[name] || ''}</i>`;
+const appInfo = { admin: false, packaged: false, version: '' };
 
 function paintIcons(root = document) {
   $$('i[data-icon]', root).forEach((el) => { if (!el.innerHTML) el.innerHTML = ICONS[el.dataset.icon] || ''; });
@@ -171,13 +172,19 @@ function renderTop() {
 }
 
 // ---------- Aplicativos abertos ----------
+const APP_STATE = {
+  open: '<span class="badge solid"><span class="dot"></span>Janela aberta</span>',
+  minimized: '<span class="badge outline">Minimizado</span>',
+  background: '<span class="badge soft">Segundo plano</span>'
+};
+
 function appRow(a, compact) {
   const max = state.apps[0]?.memory || 1;
-  const sub = [a.company, a.pids.length > 1 ? `${a.pids.length} processos` : a.process + '.exe'].filter(Boolean).join(' · ');
+  const sub = [a.company, a.pids.length > 1 ? `${a.pids.length} processos` : a.exe].filter(Boolean).join(' · ');
   return `<div class="row" data-key="${esc(a.key)}">
     ${iconSlot(a.path, 'window')}
     <div class="row-main">
-      <div class="row-title"><span>${esc(a.name)}</span>${a.hasWindow ? '<span class="badge outline">Janela aberta</span>' : '<span class="badge soft">Segundo plano</span>'}</div>
+      <div class="row-title"><span>${esc(a.name)}</span>${APP_STATE[a.state] || ''}</div>
       <div class="row-sub">${esc(sub)}</div>
     </div>
     ${compact ? '' : `<div class="membar"><span style="width:${Math.max(3, (a.memory / max) * 100)}%"></span></div>`}
@@ -189,7 +196,7 @@ function appRow(a, compact) {
 function renderApps() {
   const el = $('#appsList');
   if (!state.apps) return;
-  const list = filterBy(state.apps, ['name', 'process', 'company']);
+  const list = filterBy(state.apps, ['name', 'exe', 'company']);
   el.innerHTML = list.length ? list.map((a) => appRow(a)).join('') : '<div class="empty">Nenhum aplicativo encontrado.</div>';
   bindAppRows(el);
 }
@@ -205,6 +212,7 @@ function bindAppRows(el) {
     if (!ok) return;
     btn.disabled = true;
     let r = await leve.apps.close(app.pids);
+    if (r.ok && r.data.error) r = { ok: false, error: r.data.error };
     if (r.ok && r.data.needsAdmin) {
       const again = await confirmSheet({ title: 'Precisa de permissão', text: `${app.name} roda como administrador. O Windows vai pedir sua confirmação para fechar.`, ok: 'Continuar', img });
       if (again) r = await leve.apps.closeAdmin(app.pids); else { btn.disabled = false; return; }
@@ -215,40 +223,77 @@ function bindAppRows(el) {
 }
 
 // ---------- Inicialização ----------
+function startupRow(s) {
+  const badges = [
+    s.running ? '<span class="badge solid"><span class="dot"></span>Aberto agora</span>' : '',
+    s.kind === 'uwp' ? '<span class="badge outline">Microsoft Store</span>' : '',
+    s.admin && !appInfo.admin ? `<span class="badge soft" title="O Windows pede confirmação para mudar">${icon('lock')}Admin</span>` : '',
+    !s.exists ? '<span class="badge soft">Programa não encontrado</span>' : '',
+    s.locked ? `<span class="badge soft">${icon('lock')}Bloqueado pelo Windows</span>` : ''
+  ].join('');
+  const sub = [s.company, s.kind === 'uwp' ? 'App da Microsoft Store' : s.exe || s.command].filter(Boolean).join(' · ');
+  return `<div class="row" data-i="${state.startup.indexOf(s)}">
+      ${iconSlot(s.logo || s.exe, 'startup')}
+      <div class="row-main">
+        <div class="row-title"><span>${esc(s.label)}</span>${badges}</div>
+        <div class="row-sub" title="${esc(s.exe || s.command)}">${esc(sub)}</div>
+      </div>
+      ${s.addedByLeve ? '<button class="btn ghost" data-remove>Remover</button>' : ''}
+      <span class="row-meta">${s.state === 'on' ? 'Abre sozinho' : 'Desligado'}</span>
+      <label class="switch${s.locked ? ' busy' : ''}"><input type="checkbox" ${s.state === 'on' ? 'checked' : ''} ${s.locked ? 'disabled' : ''} /><span class="track"></span></label>
+    </div>`;
+}
+
 function renderStartup() {
   const el = $('#startupList');
   if (!state.startup) return;
-  const list = filterBy(state.startup, ['label', 'command']);
+  const list = filterBy(state.startup, ['label', 'command', 'company']);
   if (!list.length) { el.innerHTML = '<div class="empty">Nada encontrado.</div>'; return; }
-  el.innerHTML = list.map((s, i) => `<div class="row" data-i="${state.startup.indexOf(s)}">
-      ${iconSlot(s.exe, 'startup')}
-      <div class="row-main">
-        <div class="row-title"><span>${esc(s.label)}</span>${s.admin ? `<span class="badge soft" title="O Windows pede confirmação para mudar">${icon('lock')}Admin</span>` : ''}</div>
-        <div class="row-sub">${esc(s.exe || s.command)}</div>
-      </div>
-      <span class="row-meta">${s.state === 'on' ? 'Abre sozinho' : 'Desligado'}</span>
-      <label class="switch"><input type="checkbox" ${s.state === 'on' ? 'checked' : ''} /><span class="track"></span></label>
-    </div>`).join('');
+  const on = list.filter((s) => s.state === 'on');
+  const off = list.filter((s) => s.state !== 'on');
+  el.innerHTML =
+    (on.length ? `<div class="list-section">Abrem junto com o Windows · ${on.length}</div>${on.map(startupRow).join('')}` : '') +
+    (off.length ? `<div class="list-section">Desligados · ${off.length}</div>${off.map(startupRow).join('')}` : '');
   hydrateIcons(el);
+
   $$('.switch input', el).forEach((inp) => inp.addEventListener('change', async () => {
     const row = inp.closest('.row');
     const item = state.startup[Number(row.dataset.i)];
     const enable = inp.checked;
     const sw = inp.parentElement;
+    const meta = $('.row-meta', row);
     sw.classList.add('busy');
+    meta.textContent = 'Salvando…';
     const r = await leve.startup.set(item, enable);
     sw.classList.remove('busy');
     if (r.ok) {
       item.state = enable ? 'on' : 'off';
-      $('.row-meta', row).textContent = enable ? 'Abre sozinho' : 'Desligado';
+      meta.textContent = enable ? 'Abre sozinho' : 'Desligado';
       updateCounts();
       toast(enable ? `${item.label} vai abrir com o Windows` : `${item.label} não abre mais sozinho`);
     } else {
       inp.checked = !enable;
+      meta.textContent = enable ? 'Desligado' : 'Abre sozinho';
       toast(r.error, 'err');
     }
   }));
+
+  $$('[data-remove]', el).forEach((btn) => btn.addEventListener('click', async () => {
+    const item = state.startup[Number(btn.closest('.row').dataset.i)];
+    const ok = await confirmSheet({ title: `Remover ${item.label}?`, text: 'Ele sai da lista de inicialização. O programa continua instalado.', ok: 'Remover', img: await loadIcon(item.exe) });
+    if (!ok) return;
+    const r = await leve.startup.remove(item);
+    if (r.ok) { toast(`${item.label} saiu da inicialização`); fetchList('startup'); } else toast(r.error, 'err');
+  }));
 }
+
+$('#addStartup').addEventListener('click', async () => {
+  const r = await leve.startup.add();
+  if (!r.ok) { toast(r.error, 'err'); return; }
+  if (r.data.canceled) return;
+  toast(`${r.data.name} vai abrir junto com o Windows`);
+  fetchList('startup');
+});
 
 // ---------- Desinstalar ----------
 function renderPrograms() {
@@ -312,13 +357,22 @@ $('#checkUpdates').addEventListener('click', async () => {
   if (!r.ok) $('#updateStatus').textContent = updateText.error;
 });
 
+// ---------- Permissão de administrador ----------
+$('#adminBtn').addEventListener('click', async () => {
+  const r = await leve.relaunchAdmin();
+  if (!r.ok) toast(r.error, 'err');
+});
+
 // ---------- Início ----------
 (async () => {
   paintIcons();
   const info = await leve.info();
   if (info.ok) {
+    Object.assign(appInfo, info.data);
     $('#versionText').textContent = `Versão ${info.data.version}`;
     if (!info.data.packaged) $('#updateStatus').textContent = updateText.dev;
+    $('#adminOn').classList.toggle('hidden', !info.data.admin);
+    $('#adminOff').classList.toggle('hidden', !!info.data.admin);
   }
   go('overview');
 })();

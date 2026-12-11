@@ -44,6 +44,12 @@
           <div class="progress hidden" id="updateProgress"><span></span></div>
           <button class="btn primary block hidden" id="updateInstall">Reiniciar e atualizar</button>
         </div>
+        <div class="admin-card hidden" id="adminOff">
+          <strong>Permissão de administrador</strong>
+          <small>Sem ela, o Windows pede confirmação a cada mudança em itens com cadeado.</small>
+          <button class="btn primary block" id="adminBtn"><i data-icon="lock"></i>Dar permissão</button>
+        </div>
+        <div class="safe-note hidden" id="adminOn"><i data-icon="check"></i><span>Modo administrador ativo</span></div>
         <div class="safe-note"><i data-icon="shield"></i><span>Arquivos e processos do Windows ficam protegidos</span></div>
       </div>
     </aside>
@@ -112,7 +118,10 @@
             <p>O que abre sozinho quando o Windows liga. Desligar aqui não desinstala: o programa continua funcionando quando você abrir.</p>
           </div>
           <div class="card list-card">
-            <div class="card-head"><h2>Programas da inicialização</h2><span class="badge soft" id="startupCount"></span></div>
+            <div class="card-head">
+              <div class="head-title"><h2>Programas da inicialização</h2><span class="badge soft" id="startupCount"></span></div>
+              <button class="btn primary" id="addStartup"><i data-icon="plus"></i>Adicionar programa</button>
+            </div>
             <div class="list" id="startupList"><div class="empty">Carregando…</div></div>
           </div>
         </section>
