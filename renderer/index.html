@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'" />
+  <title>Leve</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="titlebar-left drag">
+        <div class="traffic no-drag">
+          <button class="light close" data-win="close" aria-label="Fechar"><span>×</span></button>
+          <button class="light min" data-win="minimize" aria-label="Minimizar"><span>−</span></button>
+          <button class="light max" data-win="maximize" aria-label="Maximizar"><span>+</span></button>
+        </div>
+      </div>
+      <div class="brand">
+        <img src="logo.png" alt="" />
+        <div>
+          <strong>Leve</strong>
+          <small>Otimizador</small>
+        </div>
+      </div>
+      <nav>
+        <button class="nav active" data-page="overview"><i data-icon="overview"></i>Visão geral</button>
+        <button class="nav" data-page="apps"><i data-icon="apps"></i>Aplicativos abertos</button>
+        <button class="nav" data-page="startup"><i data-icon="startup"></i>Inicialização</button>
+        <button class="nav" data-page="uninstall"><i data-icon="uninstall"></i>Desinstalar</button>
+        <button class="nav" data-page="about"><i data-icon="about"></i>Sobre</button>
+      </nav>
+      <div class="update-card hidden" id="updateCard">
+        <i data-icon="download"></i>
+        <div>
+          <strong id="updateTitle">Atualização</strong>
+          <small id="updateText"></small>
+          <div class="progress hidden" id="updateProgress"><span></span></div>
+        </div>
+        <button class="pill primary hidden" id="updateInstall">Reiniciar</button>
+      </div>
+      <div class="safe-note"><i data-icon="shield"></i>Arquivos e processos do Windows ficam protegidos</div>
+    </aside>
+
+    <main class="content">
+      <header class="topbar drag">
+        <h1 id="pageTitle">Visão geral</h1>
+        <div class="top-actions no-drag">
+          <label class="search hidden" id="searchBox"><i data-icon="search"></i><input id="search" placeholder="Buscar" spellcheck="false" /></label>
+          <button class="icon-btn" id="refresh" title="Atualizar lista"><i data-icon="refresh"></i></button>
+        </div>
+      </header>
+
+      <section class="page active" id="page-overview">
+        <div class="cards">
+          <div class="card stat">
+            <div class="ring" id="ringCpu"><svg viewBox="0 0 120 120"><circle class="track" cx="60" cy="60" r="50"/><circle class="bar" cx="60" cy="60" r="50"/></svg><span class="ring-value">0%</span></div>
+            <div><h3><i data-icon="cpu"></i>Processador</h3><p id="cpuName">—</p></div>
+          </div>
+          <div class="card stat">
+            <div class="ring" id="ringRam"><svg viewBox="0 0 120 120"><circle class="track" cx="60" cy="60" r="50"/><circle class="bar" cx="60" cy="60" r="50"/></svg><span class="ring-value">0%</span></div>
+            <div><h3><i data-icon="ram"></i>Memória</h3><p id="ramText">—</p></div>
+          </div>
+          <div class="card stat small">
+            <div class="big-icon"><i data-icon="clock"></i></div>
+            <div><h3>Ligado há</h3><p id="uptime">—</p></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h2>Quem mais usa memória agora</h2><button class="link" data-goto="apps">Ver todos</button></div>
+          <div class="list" id="topApps"><div class="empty">Carregando…</div></div>
+        </div>
+        <div class="card tip"><i data-icon="bolt"></i><p>Antes de jogar, feche o que não está usando e tire da inicialização o que não precisa abrir sozinho. Isso libera memória e diminui travadinhas.</p></div>
+      </section>
+
+      <section class="page" id="page-apps">
+        <p class="hint">Programas abertos agora, do que mais usa memória para o que menos usa. Fechar não apaga nada: é igual a fechar pelo X.</p>
+        <div class="card flush"><div class="list" id="appsList"><div class="empty">Carregando…</div></div></div>
+      </section>
+
+      <section class="page" id="page-startup">
+        <p class="hint">O que abre sozinho quando o Windows liga. Desligar aqui não desinstala: o programa continua funcionando quando você abrir.</p>
+        <div class="card flush"><div class="list" id="startupList"><div class="empty">Carregando…</div></div></div>
+      </section>
+
+      <section class="page" id="page-uninstall">
+        <p class="hint">Abre o desinstalador oficial de cada programa. Componentes essenciais do Windows e drivers ficam bloqueados.</p>
+        <div class="card flush"><div class="list" id="programsList"><div class="empty">Carregando…</div></div></div>
+      </section>
+
+      <section class="page" id="page-about">
+        <div class="card about">
+          <img src="logo.png" alt="" />
+          <h2>Leve</h2>
+          <p class="muted" id="versionText">Versão —</p>
+          <p class="muted" id="updateStatus">—</p>
+          <button class="pill primary" id="checkUpdates">Procurar atualizações</button>
+        </div>
+        <div class="card">
+          <h2>O que o Leve faz</h2>
+          <ul class="features">
+            <li><i data-icon="apps"></i>Fecha aplicativos que você não está usando</li>
+            <li><i data-icon="startup"></i>Liga e desliga o que abre junto com o Windows</li>
+            <li><i data-icon="uninstall"></i>Abre o desinstalador oficial dos programas</li>
+            <li><i data-icon="shield"></i>Nunca mexe em arquivos, serviços ou processos do sistema</li>
+          </ul>
+          <p class="muted credits">Ícones: coleção Solar (480 Design), licença CC BY 4.0, via icones.js.org.</p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="sheet-backdrop hidden" id="sheet">
+    <div class="sheet">
+      <img id="sheetIcon" alt="" />
+      <h3 id="sheetTitle"></h3>
+      <p id="sheetText"></p>
+      <div class="sheet-actions">
+        <button class="pill" id="sheetCancel">Cancelar</button>
+        <button class="pill danger" id="sheetOk">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toasts" id="toasts"></div>
+
+  <script src="icons.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
