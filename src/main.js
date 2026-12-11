@@ -19,6 +19,7 @@ if (!app.requestSingleInstanceLock()) {
 app.setAppUserModelId('app.leve.otimizador');
 
 function createWindow() {
+  nativeTheme.themeSource = 'light'; // o visual do Leve é claro
   win = new BrowserWindow({
     width: 1080,
     height: 700,
@@ -39,6 +40,15 @@ function createWindow() {
   win.removeMenu();
   win.loadFile(path.join(__dirname, '..', 'renderer', 'index.html'));
   win.once('ready-to-show', () => win.show());
+  // Só para testes de desenvolvimento: LEVE_SHOT=arquivo.png tira um print e fecha.
+  if (!app.isPackaged && process.env.LEVE_SHOT) {
+    win.webContents.once('did-finish-load', async () => {
+      const page = process.env.LEVE_PAGE || 'overview';
+      await win.webContents.executeJavaScript(`go(${JSON.stringify(page)})`);
+      if (process.env.LEVE_SCROLL) setTimeout(() => win.webContents.executeJavaScript(`document.getElementById('scroller').scrollTop = ${Number(process.env.LEVE_SCROLL)}`), 3500);
+      setTimeout(async () => { fs.writeFileSync(process.env.LEVE_SHOT, (await win.capturePage()).toPNG()); app.quit(); }, 5000);
+    });
+  }
   win.on('maximize', () => send('window:state', { maximized: true }));
   win.on('unmaximize', () => send('window:state', { maximized: false }));
   // Links externos abrem no navegador, nunca dentro do app.

@@ -70,7 +70,7 @@ window.addEventListener('blur', () => document.body.classList.add('blurred'));
 window.addEventListener('focus', () => document.body.classList.remove('blurred'));
 
 // ---------- Navegação ----------
-const TITLES = { overview: 'Visão geral', apps: 'Aplicativos abertos', startup: 'Inicialização', uninstall: 'Desinstalar', about: 'Sobre' };
+const TITLES = { overview: 'Visão geral', apps: 'Aplicativos abertos', startup: 'Inicialização', uninstall: 'Desinstalar', about: 'Sobre e atualizações' };
 const SEARCHABLE = new Set(['apps', 'startup', 'uninstall']);
 let current = 'overview';
 
@@ -82,8 +82,12 @@ function go(page) {
   $('#searchBox').classList.toggle('hidden', !SEARCHABLE.has(page));
   $('#refresh').classList.toggle('hidden', page === 'about');
   $('#search').value = '';
+  $('#scroller').scrollTop = 0;
   load(page);
 }
+document.addEventListener('keydown', (e) => {
+  if (e.ctrlKey && e.key.toLowerCase() === 'f' && SEARCHABLE.has(current)) { e.preventDefault(); $('#search').focus(); }
+});
 $$('.nav').forEach((n) => n.addEventListener('click', () => go(n.dataset.page)));
 $$('[data-goto]').forEach((b) => b.addEventListener('click', () => go(b.dataset.goto)));
 $('#refresh').addEventListener('click', () => load(current, true));
@@ -119,7 +123,17 @@ function filterBy(list, fields) {
   return list.filter((x) => fields.some((f) => String(x[f] || '').toLowerCase().includes(q)));
 }
 
+function updateCounts() {
+  const n = (x) => (x ? String(x.length) : '');
+  $('#countApps').textContent = n(state.apps);
+  $('#countStartup').textContent = state.startup ? `${state.startup.filter((s) => s.state === 'on').length} ligados` : '';
+  $('#appsCount').textContent = state.apps ? `${state.apps.length} aplicativos` : '';
+  $('#startupCount').textContent = state.startup ? `${state.startup.filter((s) => s.state === 'on').length} de ${state.startup.length} ligados` : '';
+  $('#programsCount').textContent = state.programs ? `${state.programs.length} programas` : '';
+}
+
 function render(page) {
+  updateCounts();
   if (page === 'overview') renderTop();
   if (page === 'apps') renderApps();
   if (page === 'startup') renderStartup();
@@ -127,12 +141,11 @@ function render(page) {
 }
 
 // ---------- Visão geral ----------
-function setRing(id, pct) {
-  const ring = $(id);
-  $('.bar', ring).style.strokeDashoffset = 314.16 * (1 - pct / 100);
-  $('.ring-value', ring).textContent = pct + '%';
-  ring.classList.toggle('warn', pct >= 70 && pct < 88);
-  ring.classList.toggle('hot', pct >= 88);
+function setMeter(valueId, barId, pct) {
+  $(valueId).textContent = pct + '%';
+  const bar = $(barId);
+  bar.style.width = pct + '%';
+  bar.parentElement.classList.toggle('hot', pct >= 90);
 }
 
 async function loadStats() {
@@ -140,8 +153,8 @@ async function loadStats() {
   if (!r.ok) return;
   const s = r.data;
   const used = s.totalMem - s.freeMem;
-  setRing('#ringCpu', s.cpu);
-  setRing('#ringRam', Math.round((used / s.totalMem) * 100));
+  setMeter('#cpuValue', '#cpuBar', s.cpu);
+  setMeter('#ramValue', '#ramBar', Math.round((used / s.totalMem) * 100));
   $('#cpuName').textContent = s.cpuName.replace(/\s+/g, ' ').replace(/ \d+-Core Processor/i, '');
   $('#ramText').textContent = `${fmtBytes(used)} usados de ${fmtBytes(s.totalMem)} · ${fmtBytes(s.freeMem)} livres`;
   $('#uptime').textContent = fmtUptime(s.uptime);
@@ -164,12 +177,12 @@ function appRow(a, compact) {
   return `<div class="row" data-key="${esc(a.key)}">
     ${iconSlot(a.path, 'window')}
     <div class="row-main">
-      <div class="row-title">${esc(a.name)}${a.hasWindow ? '<span class="badge">Aberto</span>' : '<span class="badge gray">Em segundo plano</span>'}</div>
+      <div class="row-title"><span>${esc(a.name)}</span>${a.hasWindow ? '<span class="badge outline">Janela aberta</span>' : '<span class="badge soft">Segundo plano</span>'}</div>
       <div class="row-sub">${esc(sub)}</div>
     </div>
     ${compact ? '' : `<div class="membar"><span style="width:${Math.max(3, (a.memory / max) * 100)}%"></span></div>`}
     <div class="row-meta">${fmtBytes(a.memory)}</div>
-    <button class="pill soft-danger" data-close>${icon('close')}Fechar</button>
+    <button class="btn danger-outline" data-close>Fechar</button>
   </div>`;
 }
 
@@ -210,7 +223,7 @@ function renderStartup() {
   el.innerHTML = list.map((s, i) => `<div class="row" data-i="${state.startup.indexOf(s)}">
       ${iconSlot(s.exe, 'startup')}
       <div class="row-main">
-        <div class="row-title">${esc(s.label)}${s.admin ? `<span class="badge gray lock" title="O Windows pede confirmação para mudar">${icon('lock')}Admin</span>` : ''}</div>
+        <div class="row-title"><span>${esc(s.label)}</span>${s.admin ? `<span class="badge soft" title="O Windows pede confirmação para mudar">${icon('lock')}Admin</span>` : ''}</div>
         <div class="row-sub">${esc(s.exe || s.command)}</div>
       </div>
       <span class="row-meta">${s.state === 'on' ? 'Abre sozinho' : 'Desligado'}</span>
@@ -228,6 +241,7 @@ function renderStartup() {
     if (r.ok) {
       item.state = enable ? 'on' : 'off';
       $('.row-meta', row).textContent = enable ? 'Abre sozinho' : 'Desligado';
+      updateCounts();
       toast(enable ? `${item.label} vai abrir com o Windows` : `${item.label} não abre mais sozinho`);
     } else {
       inp.checked = !enable;
@@ -245,11 +259,11 @@ function renderPrograms() {
   el.innerHTML = list.map((p) => {
     const sub = [p.publisher, p.version && `v${p.version}`, p.sizeKB && fmtBytes(p.sizeKB * 1024)].filter(Boolean).join(' · ');
     const action = p.essential
-      ? `<span class="badge gray lock">${icon('lock')}Protegido</span>`
-      : `<button class="pill soft-danger" data-uninstall>${icon('uninstall')}Desinstalar</button>`;
+      ? `<span class="badge soft">${icon('lock')}Protegido</span>`
+      : `<button class="btn danger-outline" data-uninstall>${icon('uninstall')}Desinstalar</button>`;
     return `<div class="row" data-id="${esc(p.id)}">
       ${iconSlot(p.icon, 'box')}
-      <div class="row-main"><div class="row-title">${esc(p.name)}</div><div class="row-sub">${esc(sub)}</div></div>
+      <div class="row-main"><div class="row-title"><span>${esc(p.name)}</span></div><div class="row-sub">${esc(sub)}</div></div>
       ${action}
     </div>`;
   }).join('');
