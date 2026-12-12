@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-12-12T18:39:55.384Z",
+  "updated": "2026-12-12T19:15:01.885Z",
   "categories": [
     {
       "id": "ilha",
@@ -71,21 +71,21 @@
         "owner": "LuizF13",
         "ownerType": "User",
         "archived": false,
-        "pushed": "2026-12-11T22:28:31Z"
+        "pushed": "2026-12-12T19:09:50Z"
       },
       "stats": {
-        "downloads": 5
+        "downloads": 7
       },
       "latest": {
-        "version": "1.0.2",
-        "published": "2026-12-11T22:29:08Z",
-        "assetName": "Leve-Setup-1.0.2.exe",
-        "url": "https://github.com/LuizF13/leve/releases/download/v1.0.2/Leve-Setup-1.0.2.exe",
-        "size": 121770005,
-        "sha256": "7b71b6694cc3597f14392e0fc7fc6fa422397b8ce8924dde4673f411c48a4dc4"
+        "version": "1.3.0",
+        "published": "2026-12-12T19:10:21Z",
+        "assetName": "Leve-Setup-1.3.0.exe",
+        "url": "https://github.com/LuizF13/leve/releases/download/v1.3.0/Leve-Setup-1.3.0.exe",
+        "size": 121808935,
+        "sha256": "51897ea8b80a245c3fe9c7c2550bacf094e563a89081947e8d772701043af69f"
       },
       "virustotal": {
-        "link": "https://www.virustotal.com/gui/file/7b71b6694cc3597f14392e0fc7fc6fa422397b8ce8924dde4673f411c48a4dc4",
+        "link": "https://www.virustotal.com/gui/file/51897ea8b80a245c3fe9c7c2550bacf094e563a89081947e8d772701043af69f",
         "checked": false
       }
     },
@@ -116,8 +116,29 @@
       "assetPattern": "^Ilha-Setup-.*\\.exe$",
       "detect": "^Ilha( |$)",
       "issue": null,
-      "latest": null,
-      "unavailable": "Repositório não encontrado"
+      "latest": {
+        "version": "1.0.0",
+        "published": "2026-12-12T19:13:26Z",
+        "assetName": "Ilha-Setup-1.0.0.exe",
+        "url": "https://github.com/LuizF13/ilha/releases/download/v1.0.0/Ilha-Setup-1.0.0.exe",
+        "size": 121780200,
+        "sha256": "9ede07a05931c7d999c74892993c7c8face16bcf4635d24b7673e91bd232e581"
+      },
+      "repoInfo": {
+        "stars": 0,
+        "license": null,
+        "owner": "LuizF13",
+        "ownerType": "User",
+        "archived": false,
+        "pushed": "2026-12-12T19:12:59Z"
+      },
+      "stats": {
+        "downloads": 0
+      },
+      "virustotal": {
+        "link": "https://www.virustotal.com/gui/file/9ede07a05931c7d999c74892993c7c8face16bcf4635d24b7673e91bd232e581",
+        "checked": false
+      }
     },
     {
       "id": "windhawk",
@@ -155,7 +176,7 @@
       },
       "iconFallback": "https://github.com/ramensoftware.png?size=128",
       "stats": {
-        "downloads": 8463404
+        "downloads": 8464211
       },
       "latest": {
         "version": "1.7.3",
@@ -206,7 +227,7 @@
       },
       "iconFallback": "https://github.com/lively-community.png?size=128",
       "stats": {
-        "downloads": 18276379
+        "downloads": 18276714
       },
       "latest": {
         "version": "2.2.1.0",
