@@ -73,6 +73,11 @@
           <label class="search hidden" id="searchBox"><i data-icon="search"></i><input id="search" placeholder="Buscar…" spellcheck="false" /><kbd>Ctrl F</kbd></label>
           <button class="btn outline icon-only" id="refresh" title="Atualizar lista"><i data-icon="refresh"></i></button>
         </div>
+        <div class="win-controls no-drag">
+          <button data-win="minimize" title="Minimizar" aria-label="Minimizar"><svg viewBox="0 0 10 10"><path d="M1 5h8" /></svg></button>
+          <button data-win="maximize" title="Maximizar" aria-label="Maximizar" id="winMax"><svg viewBox="0 0 10 10"><rect x="1.5" y="1.5" width="7" height="7" rx="1.5" /></svg></button>
+          <button data-win="close" class="wc-close" title="Fechar" aria-label="Fechar"><svg viewBox="0 0 10 10"><path d="M2 2l6 6M8 2l-6 6" /></svg></button>
+        </div>
       </header>
 
       <div class="scroller" id="scroller">
@@ -164,6 +169,13 @@
             <div class="setting">
               <div><strong>Abrir junto com o Windows</strong><p>O Leve abre minimizado quando você liga o PC. Vem desligado.</p></div>
               <label class="switch"><input type="checkbox" id="setAutostart" /><span class="track"></span></label>
+            </div>
+            <div class="setting">
+              <div><strong>Botões da janela</strong><p>Bolinhas coloridas à esquerda (macOS) ou ícones à direita (Windows).</p></div>
+              <div class="segmented" id="winStyle">
+                <button data-style="mac"><span class="seg-dots"><i></i><i></i><i></i></span>macOS</button>
+                <button data-style="windows"><span class="seg-win">—&nbsp;▢&nbsp;✕</span>Windows</button>
+              </div>
             </div>
             <div class="setting">
               <div><strong>Seus interesses</strong><p>Usados para recomendar apps no Início.</p></div>

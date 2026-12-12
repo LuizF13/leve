@@ -105,7 +105,7 @@
         "timer",
         "personalização"
       ],
-      "icon": "",
+      "icon": "https://raw.githubusercontent.com/LuizF13/ilha/main/build/icon.png",
       "screenshots": [],
       "openSource": true,
       "license": "MIT",

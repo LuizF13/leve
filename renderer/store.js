@@ -41,16 +41,19 @@ function isInstalled(a) {
 }
 
 // ---------- Pedaços visuais ----------
+// Ícones dos apps oficiais vêm junto com o Leve (aparecem mesmo sem internet).
+const BUNDLED_ICONS = { leve: 'app-icons/leve.png', ilha: 'app-icons/ilha.png' };
 function appIcon(a, size = 'md') {
-  const src = a.icon || a.iconFallback || (a.badges?.official ? 'logo.png' : '');
-  return `<div class="store-icon ${size}">${src ? `<img src="${esc(src)}" alt="" referrerpolicy="no-referrer" data-fallback />` : icon(catIcon(a.category))}</div>`;
+  const src = BUNDLED_ICONS[a.id] || a.icon || a.iconFallback || '';
+  return `<div class="store-icon ${size}">${src ? `<img src="${esc(src)}" alt="" referrerpolicy="no-referrer" data-fallback data-app-id="${esc(a.id)}" />` : icon(catIcon(a.category))}</div>`;
 }
 function wireImages(root) {
   $$('img[data-fallback]', root).forEach((img) => img.addEventListener('error', () => {
-    const box = img.parentElement;
-    const a = S.catalog?.apps.find((x) => x.icon === img.getAttribute('src') || x.iconFallback === img.getAttribute('src'));
-    box.innerHTML = icon(a ? catIcon(a.category) : 'box');
-  }, { once: true }));
+    const a = S.catalog?.apps.find((x) => x.id === img.dataset.appId);
+    // Tenta o avatar do dono do repositório antes de cair no ícone da categoria.
+    if (a && a.iconFallback && img.getAttribute('src') !== a.iconFallback) { img.src = a.iconFallback; return; }
+    img.parentElement.innerHTML = icon(a ? catIcon(a.category) : 'box');
+  }));
 }
 function seals(a, small) {
   const out = [];
@@ -298,7 +301,7 @@ function renderDetail() {
   $('#openBtn')?.addEventListener('click', () => launch(a));
   const ib = $('#installBtn') || $('#reinstallBtn');
   if (ib) ib.addEventListener('click', async () => {
-    const ok = await confirmSheet({ title: `Instalar ${a.name}?`, text: 'O Leve baixa do GitHub, confere se o arquivo é idêntico ao aprovado, passa o Windows Defender e depois abre o instalador oficial.', ok: 'Instalar', img: a.icon || a.iconFallback || 'logo.png' });
+    const ok = await confirmSheet({ title: `Instalar ${a.name}?`, text: 'O Leve baixa do GitHub, confere se o arquivo é idêntico ao aprovado, passa o Windows Defender e depois abre o instalador oficial.', ok: 'Instalar', img: BUNDLED_ICONS[a.id] || a.icon || a.iconFallback || 'logo.png' });
     if (!ok) return;
     S.progress[a.id] = { step: 'download', percent: 0 };
     renderDetail();
@@ -338,7 +341,20 @@ $('#bellBtn').addEventListener('click', () => go('notices'));
 leve.notices.on((items) => { S.notices = items; renderNotices(); });
 
 // ---------- Configurações ----------
+function applyWindowStyle(style) {
+  document.body.classList.toggle('controls-windows', style === 'windows');
+  $$('#winStyle button').forEach((b) => b.classList.toggle('on', b.dataset.style === (style || 'mac')));
+}
+$$('#winStyle button').forEach((b) => b.addEventListener('click', async () => {
+  applyWindowStyle(b.dataset.style);
+  await savePref({ windowStyle: b.dataset.style });
+}));
+const MAX_ICON = '<svg viewBox="0 0 10 10"><rect x="1.5" y="1.5" width="7" height="7" rx="1.5" /></svg>';
+const RESTORE_ICON = '<svg viewBox="0 0 10 10"><rect x="1.5" y="3" width="5.5" height="5.5" rx="1.2" /><path d="M3.5 3V2.6c0-.6.5-1.1 1.1-1.1h3.3c.6 0 1.1.5 1.1 1.1v3.3c0 .6-.5 1.1-1.1 1.1H7" /></svg>';
+leve.window.onState((s) => { $('#winMax').innerHTML = s.maximized ? RESTORE_ICON : MAX_ICON; $('#winMax').title = s.maximized ? 'Restaurar' : 'Maximizar'; });
+
 async function renderSettings() {
+  applyWindowStyle(S.prefs.windowStyle);
   $('#setNotify').checked = !!S.prefs.notify;
   $('#setTray').checked = !!S.prefs.tray;
   const r = await leve.settings.get();
@@ -446,6 +462,7 @@ window.startStore = async () => {
   const [prefs, saved] = await Promise.all([leve.store.prefs(), leve.store.saved()]);
   S.prefs = prefs.ok ? prefs.data : {};
   S.saved = saved.ok ? saved.data : [];
+  applyWindowStyle(S.prefs.windowStyle);
   await loadCatalog(false, 'fast');
   text.textContent = 'Quase lá…';
   refreshInstalled();

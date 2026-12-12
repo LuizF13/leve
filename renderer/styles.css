@@ -39,7 +39,12 @@ html, body {
   user-select: none;
   overflow: hidden;
 }
-button { font: inherit; color: inherit; background: none; border: 0; cursor: default; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+/* Mãozinha em tudo que é clicável; seta normal no que está desativado. */
+.switch, .switch .track, label.search, .hero-search, [data-app], [data-url], .chip, .interest, .cat-tile { cursor: pointer; }
+.hero-search input, .search input { cursor: text; }
+button:disabled, .switch.busy, .switch input:disabled + .track { cursor: default; }
+.drag, .crumbs { cursor: default; }
 input { font: inherit; color: inherit; }
 .hidden { display: none !important; }
 .drag { -webkit-app-region: drag; }
@@ -429,3 +434,26 @@ kbd { font-family: var(--font); font-size: 11px; color: var(--mid); background: 
 .lib-main span { color: var(--mid); font-size: 12.5px; }
 .small-link { font-size: 12px; color: var(--mid); text-decoration: underline; text-underline-offset: 3px; align-self: center; }
 .small-link:hover { color: var(--ink); }
+
+/* Botões da janela estilo Windows (no visual do Leve) */
+.win-controls { display: none; align-self: stretch; margin: 0 -28px 0 12px; }
+.win-controls button { width: 46px; height: 100%; display: grid; place-items: center; color: var(--ink); transition: background 0.12s, color 0.12s; }
+.win-controls svg { width: 10px; height: 10px; fill: none; stroke: currentColor; stroke-width: 1.1; }
+.win-controls button:hover { background: rgba(0, 0, 0, 0.06); }
+.win-controls button:active { background: rgba(0, 0, 0, 0.1); }
+.win-controls .wc-close:hover { background: var(--ember); color: #fff; }
+body.controls-windows .win-controls { display: flex; }
+body.controls-windows .traffic { display: none; }
+body.controls-windows .titlebar-left { height: 20px; }
+body.blurred .win-controls button { color: var(--mid); }
+
+/* Seletor em pílula (Configurações) */
+.segmented { display: inline-flex; padding: 3px; gap: 2px; background: var(--canvas); border-radius: var(--r-pill); flex: none; }
+.segmented button { display: inline-flex; align-items: center; gap: 8px; height: 30px; padding: 0 12px; border-radius: 15px; font-size: 13px; font-weight: 500; color: var(--mid); transition: background 0.12s, color 0.12s, box-shadow 0.12s; }
+.segmented button.on { background: var(--paper); color: var(--ink); box-shadow: var(--shadow-card); }
+.seg-dots { display: inline-flex; gap: 3px; }
+.seg-dots i { width: 7px; height: 7px; border-radius: 50%; background: #ff5f57; }
+.seg-dots i:nth-child(2) { background: #febc2e; }
+.seg-dots i:nth-child(3) { background: #28c840; }
+.seg-win { font-size: 10px; letter-spacing: 1px; color: var(--ink); }
+.topbar .top-actions { margin-left: auto; }

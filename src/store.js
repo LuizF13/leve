@@ -75,7 +75,7 @@ const getNotified = () => readJson('avisos-notificados.json', []);
 const addNotified = (ids) => writeJson('avisos-notificados.json', [...new Set([...getNotified(), ...ids])]);
 
 // ---------- Preferências e salvos ----------
-const DEFAULT_PREFS = { interests: null, onboarded: false, notify: false, tray: false };
+const DEFAULT_PREFS = { interests: null, onboarded: false, notify: false, tray: false, windowStyle: 'mac' };
 const getPrefs = () => ({ ...DEFAULT_PREFS, ...readJson('preferencias.json', {}) });
 function setPrefs(patch) { const p = { ...getPrefs(), ...patch }; writeJson('preferencias.json', p); return p; }
 

@@ -167,6 +167,7 @@ ipcMain.handle('store:setPrefs', safe((patch) => {
   const clean = {};
   if (Array.isArray(patch.interests)) clean.interests = patch.interests.map(String).slice(0, 10);
   for (const k of ['onboarded', 'notify', 'tray']) if (typeof patch[k] === 'boolean') clean[k] = patch[k];
+  if (patch.windowStyle === 'mac' || patch.windowStyle === 'windows') clean.windowStyle = patch.windowStyle;
   const prefs = store.setPrefs(clean);
   applyTray(prefs.tray);
   return prefs;
