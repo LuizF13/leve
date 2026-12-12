@@ -30,6 +30,7 @@
         <nav>
           <button class="nav active" data-page="home"><i data-icon="home"></i>Início</button>
           <button class="nav" data-page="explore"><i data-icon="explore"></i>Explorar</button>
+          <button class="nav" data-page="library"><i data-icon="widgets"></i>Meus apps<span class="nav-count" id="countLibrary"></span></button>
           <button class="nav" data-page="saved"><i data-icon="bookmark"></i>Salvos<span class="nav-count" id="countSaved"></span></button>
           <button class="nav" data-page="submit"><i data-icon="upload"></i>Enviar app</button>
         </nav>
@@ -103,6 +104,11 @@
           <div class="cat-grid" id="catGrid"></div>
           <div class="section-head"><h2 id="exploreTitle">Todos os apps</h2><span class="badge soft" id="exploreCount"></span></div>
           <div class="app-grid" id="exploreList"></div>
+        </section>
+
+        <section class="page" id="page-library">
+          <div class="page-head"><h1>Meus apps</h1><p>Apps da loja instalados no seu PC. Abra tudo por aqui.</p></div>
+          <div class="library-grid" id="libraryList"></div>
         </section>
 
         <section class="page" id="page-saved">

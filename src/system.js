@@ -483,6 +483,39 @@ async function uninstallProgram(id) {
   return { ok: true };
 }
 
+// ---------- Abrir apps pelo launcher ----------
+// Usa a lista de apps do menu Iniciar (serve para .exe e para apps da Microsoft Store).
+async function listStartApps() {
+  return asArray(await runPSJson('Get-StartApps | Select-Object Name, AppID | ConvertTo-Json -Compress'))
+    .filter((a) => a && a.Name && a.AppID)
+    .map((a) => ({ name: a.Name, appId: a.AppID }));
+}
+
+// Abre pelo Explorer: o app abre como usuário normal, não como administrador (igual clicar no ícone).
+async function launchStartApp(appId) {
+  if (!appId || /["\r\n]/.test(appId)) throw new Error('App inválido.');
+  const { out } = await runPS(`try { Start-Process -FilePath 'explorer.exe' -ArgumentList ${psStr('shell:AppsFolder\\' + appId)} -ErrorAction Stop; 'ok' } catch { 'erro' }`);
+  if (!out.includes('ok')) throw new Error('Não consegui abrir o app.');
+  return true;
+}
+
+// Atalho na área de trabalho que abre o app (sem passar pelo Leve).
+async function createDesktopShortcut(name, appId) {
+  const safe = String(name).replace(/[\\/:*?"<>|]/g, ' ').trim() || 'App';
+  const isPath = /^[a-z]:\\.+\.exe$/i.test(appId);
+  const script = `
+$desk = [Environment]::GetFolderPath('Desktop')
+$lnk = Join-Path $desk ${psStr(safe + '.lnk')}
+$s = (New-Object -ComObject WScript.Shell).CreateShortcut($lnk)
+${isPath
+    ? `$s.TargetPath = ${psStr(appId)}; $s.WorkingDirectory = ${psStr(path.dirname(appId))}; $s.IconLocation = ${psStr(appId + ',0')}`
+    : `$s.TargetPath = 'explorer.exe'; $s.Arguments = ${psStr('shell:AppsFolder\\' + appId)}`}
+$s.Save(); $lnk`;
+  const { out } = await runPS(script);
+  if (!/\.lnk$/i.test(out.trim())) throw new Error('Não consegui criar o atalho.');
+  return out.trim();
+}
+
 // ---------- Abrir o Leve com o Windows ----------
 // O Leve roda como administrador, e o Windows ignora apps de admin na chave Run.
 // Por isso usa uma tarefa agendada "ao entrar no Windows" com privilégio mais alto. Vem desligado.
@@ -515,6 +548,7 @@ async function startElevated(file, args, cwd) {
 
 module.exports = {
   detectAdmin, isAdmin, setDataDir, startElevated, getAutoStart, setAutoStart,
+  listStartApps, launchStartApp, createDesktopShortcut,
   listApps, closeApp, closeAppElevated,
   listStartup, setStartup, addStartup, removeStartup,
   listPrograms, uninstallProgram

@@ -15,10 +15,19 @@ function waveFromArgs(argv) {
   const p = argv.find((a) => /\.wave$/i.test(a));
   return p ? store.readWave(p) : null;
 }
-function openWave(id) {
+// Se o app do .wave já está instalado, o Leve abre ele direto; se não, mostra a página para instalar.
+async function openWave(id) {
   if (!id) return;
+  try {
+    const r = await launchCatalogApp(id);
+    if (r.name) { send('toast', `Abrindo ${r.name}…`); return; }
+  } catch { /* não instalado: mostra a página */ }
   if (win && !win.webContents.isLoading()) send('open-app', id); else pendingWave = id;
 }
+
+// Só em testes de desenvolvimento: pasta de dados separada, para não mexer nas preferências reais
+// e poder rodar junto com o Leve instalado. Precisa vir antes da trava de "uma janela só".
+if (!app.isPackaged && process.env.LEVE_USERDATA) app.setPath('userData', process.env.LEVE_USERDATA);
 
 // Uma janela só: abrir de novo traz a existente pra frente.
 if (!app.requestSingleInstanceLock()) {
@@ -31,8 +40,6 @@ if (!app.requestSingleInstanceLock()) {
 }
 
 app.setAppUserModelId('app.leve.otimizador');
-// Só em testes de desenvolvimento: pasta de dados separada, para não mexer nas preferências reais.
-if (!app.isPackaged && process.env.LEVE_USERDATA) app.setPath('userData', process.env.LEVE_USERDATA);
 
 function createWindow() {
   nativeTheme.themeSource = 'light'; // o visual do Leve é claro
@@ -208,7 +215,37 @@ function applyTray(enabled) {
 app.on('before-quit', () => { quitting = true; });
 ipcMain.handle('store:saved', safe(() => store.getSaved()));
 ipcMain.handle('store:toggleSaved', safe((id) => store.toggleSaved(String(id))));
-ipcMain.handle('store:installed', safe(async () => (await sys.listPrograms()).map((p) => p.name)));
+// Instalados: nomes dos programas do Windows + apps do menu Iniciar (cobre os da Microsoft Store).
+ipcMain.handle('store:installed', safe(async () => {
+  const [progs, starts] = await Promise.all([sys.listPrograms(), sys.listStartApps()]);
+  return [...progs.map((p) => p.name), ...starts.map((s) => s.name)];
+}));
+
+// Acha o app no menu Iniciar pelo nome que a loja usa para detectar a instalação.
+async function findStartApp(entry) {
+  let re;
+  try { re = new RegExp(entry.launchName || entry.detect || `^${entry.name}`, 'i'); } catch { return null; }
+  const list = await sys.listStartApps();
+  return list.find((s) => re.test(s.name)) || null;
+}
+async function launchCatalogApp(id) {
+  if (!store.findApp(id)) await store.getCatalog('fast');
+  const entry = store.findApp(String(id));
+  if (!entry) throw new Error('App não encontrado na loja.');
+  if (entry.id === 'leve') { showWindow(); return { self: true }; }
+  const sa = await findStartApp(entry);
+  if (!sa) throw new Error(`Não achei o ${entry.name} instalado. Instale pela loja primeiro.`);
+  await sys.launchStartApp(sa.appId);
+  return { name: entry.name };
+}
+ipcMain.handle('store:launch', safe((id) => launchCatalogApp(id)));
+ipcMain.handle('store:shortcut', safe(async (id) => {
+  const entry = store.findApp(String(id));
+  if (!entry) throw new Error('App não encontrado na loja.');
+  const sa = await findStartApp(entry);
+  if (!sa) throw new Error(`Não achei o ${entry.name} instalado.`);
+  return sys.createDesktopShortcut(entry.name, sa.appId);
+}));
 ipcMain.handle('store:install', safe(async (id) => {
   const entry = store.findApp(String(id)); // link e impressão digital vêm do catálogo baixado, não da tela
   if (!entry) throw new Error('App não encontrado na loja.');
@@ -288,7 +325,8 @@ ipcMain.on('update:install', () => { if (updater) { quitting = true; updater.qui
 app.whenReady().then(async () => {
   sys.setDataDir(app.getPath('userData'));
   store.setDataDir(app.getPath('userData'));
-  pendingWave = waveFromArgs(process.argv);
+  const startWave = waveFromArgs(process.argv);
+  if (startWave) openWave(startWave);
   applyTray(store.getPrefs().tray);
   setTimeout(() => pollNotices().catch(() => {}), 6000);
   setInterval(() => pollNotices().catch(() => {}), 30 * 60 * 1000);

@@ -72,7 +72,7 @@ window.addEventListener('focus', () => document.body.classList.remove('blurred')
 
 // ---------- Navegação ----------
 const TITLES = {
-  home: 'Início', explore: 'Explorar', saved: 'Salvos', detail: 'App', submit: 'Enviar app', notices: 'Avisos', settings: 'Configurações',
+  home: 'Início', explore: 'Explorar', library: 'Meus apps', saved: 'Salvos', detail: 'App', submit: 'Enviar app', notices: 'Avisos', settings: 'Configurações',
   overview: 'Visão geral', apps: 'Aplicativos abertos', startup: 'Inicialização', uninstall: 'Desinstalar', about: 'Sobre e atualizações'
 };
 const SEARCHABLE = new Set(['apps', 'startup', 'uninstall']);

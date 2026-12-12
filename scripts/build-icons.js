@@ -57,7 +57,10 @@ const WANT = {
   fire: 'fire-linear',
   sparkle: 'star-shine-linear',
   alert: 'danger-circle-linear',
-  bell: 'bell-linear'
+  bell: 'bell-linear',
+  widgets: 'widget-4-linear',
+  play: 'play-bold',
+  desktop: 'monitor-smartphone-linear'
 };
 
 function lookup(name) {

@@ -162,6 +162,31 @@ function renderSaved() {
   $('#countSaved').textContent = S.saved.length ? String(S.saved.length) : '';
 }
 
+// ---------- Meus apps ----------
+async function launch(a) {
+  const r = await leve.store.launch(a.id);
+  if (r.ok) toast(r.data.self ? 'Você já está no Leve' : `Abrindo ${a.name}…`); else toast(r.error, 'err');
+}
+function renderLibrary() {
+  if (!S.catalog) return;
+  const list = S.catalog.apps.filter((a) => isInstalled(a));
+  $('#countLibrary').textContent = list.length ? String(list.length) : '';
+  const el = $('#libraryList');
+  el.innerHTML = list.length ? list.map((a) => `
+    <div class="lib-card" data-id="${esc(a.id)}">
+      ${appIcon(a)}
+      <div class="lib-main"><strong>${esc(a.name)}</strong><span>${esc(catName(a.category))}${a.latest?.version ? ` · v${esc(a.latest.version)}` : ''}</span></div>
+      <button class="btn ghost icon-only" data-info title="Ver página do app">${icon('about')}</button>
+      <button class="btn primary" data-open>${icon('play')}${a.id === 'leve' ? 'Em uso' : 'Abrir'}</button>
+    </div>`).join('') : emptyBox('Nenhum app da loja instalado ainda. Explore a loja e instale o primeiro!');
+  wireImages(el);
+  $$('.lib-card', el).forEach((card) => {
+    const a = S.catalog.apps.find((x) => x.id === card.dataset.id);
+    $('[data-open]', card).addEventListener('click', () => launch(a));
+    $('[data-info]', card).addEventListener('click', () => openDetail(a.id, 'library'));
+  });
+}
+
 // ---------- Página do app ----------
 function openDetail(id, from) {
   S.detailId = id;
@@ -201,7 +226,8 @@ function renderDetail() {
   if (a.id === 'leve') mainBtn = `<button class="btn ghost" disabled>${icon('check')}Você já está usando</button>`;
   else if (!a.latest) mainBtn = `<button class="btn ghost" disabled>Em breve</button>`;
   else if (busy) mainBtn = `<button class="btn primary" disabled>Instalando…</button>`;
-  else mainBtn = `<button class="btn primary big" id="installBtn">${icon('download')}${installed ? 'Instalar de novo' : 'Instalar'}${a.latest.size ? ` · ${fmtBytes(a.latest.size)}` : ''}</button>`;
+  else if (installed) mainBtn = `<button class="btn primary big" id="openBtn">${icon('play')}Abrir</button>`;
+  else mainBtn = `<button class="btn primary big" id="installBtn">${icon('download')}Instalar${a.latest.size ? ` · ${fmtBytes(a.latest.size)}` : ''}</button>`;
 
   el.innerHTML = `
     <div class="card detail-head">
@@ -215,8 +241,11 @@ function renderDetail() {
         ${mainBtn}
         <div class="detail-sub-actions">
           <button class="btn outline icon-only" id="saveBtn" title="${saved ? 'Remover dos salvos' : 'Salvar para depois'}">${icon(saved ? 'bookmarkFill' : 'bookmark')}</button>
-          <button class="btn outline" id="waveBtn" title="Salvar um atalho .wave deste app">${icon('link')}Atalho .wave</button>
+          ${installed && a.id !== 'leve'
+            ? `<button class="btn outline" id="shortcutBtn" title="Criar atalho na área de trabalho">${icon('desktop')}Atalho</button>`
+            : `<button class="btn outline" id="waveBtn" title="Salvar um atalho .wave deste app">${icon('link')}Atalho .wave</button>`}
         </div>
+        ${installed && a.latest && a.id !== 'leve' && !busy ? '<button class="link small-link" id="reinstallBtn">Instalar de novo</button>' : ''}
       </div>
     </div>
     ${p ? `<div class="card">${progressHtml(p)}</div>` : ''}
@@ -258,11 +287,16 @@ function renderDetail() {
     const r = await leve.store.toggleSaved(a.id);
     if (r.ok) { S.saved = r.data; toast(S.saved.includes(a.id) ? `${a.name} foi salvo` : `${a.name} saiu dos salvos`); renderDetail(); renderSaved(); }
   });
-  $('#waveBtn').addEventListener('click', async () => {
+  $('#waveBtn')?.addEventListener('click', async () => {
     const r = await leve.store.saveWave(a.id);
     if (!r.ok) toast(r.error, 'err'); else if (!r.data.canceled) toast('Atalho .wave salvo');
   });
-  const ib = $('#installBtn');
+  $('#shortcutBtn')?.addEventListener('click', async () => {
+    const r = await leve.store.shortcut(a.id);
+    if (r.ok) toast(`Atalho do ${a.name} criado na área de trabalho`); else toast(r.error, 'err');
+  });
+  $('#openBtn')?.addEventListener('click', () => launch(a));
+  const ib = $('#installBtn') || $('#reinstallBtn');
   if (ib) ib.addEventListener('click', async () => {
     const ok = await confirmSheet({ title: `Instalar ${a.name}?`, text: 'O Leve baixa do GitHub, confere se o arquivo é idêntico ao aprovado, passa o Windows Defender e depois abre o instalador oficial.', ok: 'Instalar', img: a.icon || a.iconFallback || 'logo.png' });
     if (!ok) return;
@@ -380,12 +414,21 @@ async function refreshCatalogOnline() {
 }
 async function refreshInstalled() {
   const r = await leve.store.installed();
-  if (r.ok) { S.installed = r.data; if (current === 'home') renderHome(); if (current === 'explore') renderExplore(); }
+  if (r.ok) {
+    S.installed = r.data;
+    const n = S.catalog ? S.catalog.apps.filter((a) => isInstalled(a)).length : 0;
+    $('#countLibrary').textContent = n ? String(n) : '';
+    if (current === 'home') renderHome();
+    if (current === 'explore') renderExplore();
+    if (current === 'library') renderLibrary();
+    if (current === 'detail') renderDetail();
+  }
 }
 
 pageHooks.home = async (force) => { await loadCatalog(force); renderHome(); };
 pageHooks.explore = async (force) => { await loadCatalog(force); renderExplore(); };
 pageHooks.saved = async () => { await loadCatalog(); renderSaved(); };
+pageHooks.library = async (force) => { await loadCatalog(); if (force || !S.installed.length) await refreshInstalled(); renderLibrary(); };
 pageHooks.detail = async () => { await loadCatalog(); renderDetail(); };
 pageHooks.notices = async () => { const r = await leve.notices.list(); if (r.ok) S.notices = r.data; renderNotices(); };
 pageHooks.settings = async () => { renderSettings(); };
@@ -393,6 +436,7 @@ pageHooks.submit = async () => {};
 
 leve.store.onOpenApp((id) => { $('#splash').classList.add('gone'); openDetail(id, 'home'); });
 leve.onOpenPage((page) => go(page));
+leve.onToast((text) => toast(text));
 
 // Chamado pelo app.js quando a janela termina de abrir.
 window.startStore = async () => {
