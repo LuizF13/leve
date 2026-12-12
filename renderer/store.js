@@ -180,12 +180,12 @@ function renderLibrary() {
       ${appIcon(a)}
       <div class="lib-main"><strong>${esc(a.name)}</strong><span>${esc(catName(a.category))}${a.latest?.version ? ` · v${esc(a.latest.version)}` : ''}</span></div>
       <button class="btn ghost icon-only" data-info title="Ver página do app">${icon('about')}</button>
-      <button class="btn primary" data-open>${icon('play')}${a.id === 'leve' ? 'Em uso' : 'Abrir'}</button>
+      <button class="btn primary" data-open>${icon('play')}${a.id === 'leve' ? 'Em uso' : a.install?.type === 'command' ? 'Comandos' : 'Abrir'}</button>
     </div>`).join('') : emptyBox('Nenhum app da loja instalado ainda. Explore a loja e instale o primeiro!');
   wireImages(el);
   $$('.lib-card', el).forEach((card) => {
     const a = S.catalog.apps.find((x) => x.id === card.dataset.id);
-    $('[data-open]', card).addEventListener('click', () => launch(a));
+    $('[data-open]', card).addEventListener('click', () => (a.install?.type === 'command' ? openDetail(a.id, 'library') : launch(a)));
     $('[data-info]', card).addEventListener('click', () => openDetail(a.id, 'library'));
   });
 }
@@ -225,8 +225,10 @@ function renderDetail() {
   const installed = isInstalled(a);
   const vt = a.virustotal;
   const vtText = vt?.checked && vt.known ? `${vt.malicious} de ${vt.malicious + vt.suspicious + vt.harmless + vt.undetected} antivírus acusaram` : 'Abrir relatório completo';
+  const isCommand = a.install?.type === 'command';
   let mainBtn;
   if (a.id === 'leve') mainBtn = `<button class="btn ghost" disabled>${icon('check')}Você já está usando</button>`;
+  else if (isCommand) mainBtn = `<button class="btn primary big" data-run="0">${icon('play')}${installed ? 'Rodar de novo' : 'Instalar com o comando oficial'}</button>`;
   else if (!a.latest) mainBtn = `<button class="btn ghost" disabled>Em breve</button>`;
   else if (busy) mainBtn = `<button class="btn primary" disabled>Instalando…</button>`;
   else if (installed) mainBtn = `<button class="btn primary big" id="openBtn">${icon('play')}Abrir</button>`;
@@ -252,6 +254,17 @@ function renderDetail() {
       </div>
     </div>
     ${p ? `<div class="card">${progressHtml(p)}</div>` : ''}
+    ${isCommand ? `<div class="card cmd-card">
+      <div class="card-head"><h2>${icon('code')} Instalação por comando oficial</h2><span class="badge soft">PowerShell · sem administrador</span></div>
+      <p class="muted cmd-intro">Esse app não tem instalador comum. A instalação oficial é este comando, que baixa o script direto do GitHub de ${esc(String(a.repo).split('/')[0])}. O Leve abre uma janela do PowerShell para você acompanhar.</p>
+      ${a.install.steps.map((s, i) => `<div class="cmd-step">
+        <div class="cmd-label"><span class="cmd-num">${i + 1}</span>${esc(s.label)}</div>
+        <div class="cmd-row"><code>${esc(s.command)}</code>
+          <button class="btn outline" data-copy="${i}">Copiar</button>
+          <button class="btn primary" data-run="${i}">${icon('play')}Executar</button></div>
+      </div>`).join('')}
+      ${a.install.note ? `<p class="muted cmd-note">${esc(a.install.note)}</p>` : ''}
+    </div>` : ''}
     <div class="stat-strip card">
       <div><span>Downloads</span><strong>${fmtCount(a.stats?.downloads)}</strong></div>
       <div><span>Joinhas</span><strong>${icon('like')} ${fmtCount(a.stats?.likes)}</strong></div>
@@ -273,7 +286,7 @@ function renderDetail() {
         <div class="sec-row"><span>Código</span><strong>${a.openSource ? 'Aberto: qualquer um pode ler' : 'Fechado: o código não é público'}</strong></div>
         <div class="sec-row"><span>Aprovação</span><strong>${a.badges?.official ? 'App oficial do Leve' : a.badges?.verified ? 'Testado e aprovado na loja' : 'Da comunidade, ainda sem teste do dono da loja'}</strong></div>
         <div class="sec-row"><span>VirusTotal</span>${vt?.link ? `<button class="link" data-url="${esc(vt.link)}">${esc(vtText)}</button>` : '<em>Sem relatório</em>'}</div>
-        <div class="sec-row"><span>Windows Defender</span><strong>Analisa o arquivo antes de instalar</strong></div>
+        <div class="sec-row"><span>${isCommand ? 'Comando' : 'Windows Defender'}</span><strong>${isCommand ? 'Só roda scripts do GitHub oficial do app, numa janela visível e sem administrador' : 'Analisa o arquivo antes de instalar'}</strong></div>
         <div class="sec-row"><span>Arquivo</span><strong>${esc(a.latest?.assetName || '—')}${a.latest?.published ? ` · ${fmtDate(a.latest.published)}` : ''}</strong></div>
         <div class="sec-row hash"><span>Impressão digital</span><code title="O Leve confere se o arquivo baixado é idêntico a este">${esc(a.latest?.sha256 || '—')}</code></div>
       </div>
@@ -299,6 +312,16 @@ function renderDetail() {
     if (r.ok) toast(`Atalho do ${a.name} criado na área de trabalho`); else toast(r.error, 'err');
   });
   $('#openBtn')?.addEventListener('click', () => launch(a));
+  $$('[data-copy]', el).forEach((b) => b.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(a.install.steps[Number(b.dataset.copy)].command); toast('Comando copiado'); } catch { toast('Não consegui copiar', 'err'); }
+  }));
+  $$('[data-run]', el).forEach((b) => b.addEventListener('click', async () => {
+    const step = a.install.steps[Number(b.dataset.run)];
+    const ok = await confirmSheet({ title: `${step.label}?`, text: `Vai abrir o PowerShell com o comando oficial do ${a.name}, baixado do GitHub dele. Acompanhe pela janela que abrir.`, ok: 'Executar', img: BUNDLED_ICONS[a.id] || a.icon || a.iconFallback || 'logo.png' });
+    if (!ok) return;
+    const r = await leve.store.runCommand(a.id, Number(b.dataset.run));
+    if (r.ok) { toast('Janela do PowerShell aberta'); setTimeout(refreshInstalled, 20000); } else toast(r.error, 'err');
+  }));
   const ib = $('#installBtn') || $('#reinstallBtn');
   if (ib) ib.addEventListener('click', async () => {
     const ok = await confirmSheet({ title: `Instalar ${a.name}?`, text: 'O Leve baixa do GitHub, confere se o arquivo é idêntico ao aprovado, passa o Windows Defender e depois abre o instalador oficial.', ok: 'Instalar', img: BUNDLED_ICONS[a.id] || a.icon || a.iconFallback || 'logo.png' });
@@ -353,8 +376,36 @@ const MAX_ICON = '<svg viewBox="0 0 10 10"><rect x="1.5" y="1.5" width="7" heigh
 const RESTORE_ICON = '<svg viewBox="0 0 10 10"><rect x="1.5" y="3" width="5.5" height="5.5" rx="1.2" /><path d="M3.5 3V2.6c0-.6.5-1.1 1.1-1.1h3.3c.6 0 1.1.5 1.1 1.1v3.3c0 .6-.5 1.1-1.1 1.1H7" /></svg>';
 leve.window.onState((s) => { $('#winMax').innerHTML = s.maximized ? RESTORE_ICON : MAX_ICON; $('#winMax').title = s.maximized ? 'Restaurar' : 'Maximizar'; });
 
+// Tema: guarda também no navegador interno para o theme-boot.js aplicar antes da janela aparecer.
+const darkQuery = window.matchMedia('(prefers-color-scheme: dark)');
+function applyTheme(theme) {
+  theme = theme || 'light';
+  localStorage.setItem('leve.theme', theme);
+  const dark = theme === 'dark' || (theme === 'system' && darkQuery.matches);
+  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  $$('#themeSel button').forEach((b) => b.classList.toggle('on', b.dataset.themeOpt === theme));
+}
+darkQuery.addEventListener('change', () => { if ((S.prefs.theme || 'light') === 'system') applyTheme('system'); });
+$$('#themeSel button').forEach((b) => b.addEventListener('click', async () => {
+  applyTheme(b.dataset.themeOpt);
+  await savePref({ theme: b.dataset.themeOpt });
+}));
+
+function applyLoaderColor(mode) {
+  mode = mode || 'leve';
+  localStorage.setItem('leve.loaderColor', mode);
+  $$('#loaderSel button').forEach((b) => b.classList.toggle('on', b.dataset.loaderOpt === mode));
+}
+$$('#loaderSel button').forEach((b) => b.addEventListener('click', async () => {
+  applyLoaderColor(b.dataset.loaderOpt);
+  await savePref({ loaderColor: b.dataset.loaderOpt }, 'A cor nova aparece na próxima vez que o Leve abrir');
+}));
+if (window.__leveLoaderMono) $('#aiLoader').classList.add('mono');
+
 async function renderSettings() {
   applyWindowStyle(S.prefs.windowStyle);
+  applyTheme(S.prefs.theme);
+  applyLoaderColor(S.prefs.loaderColor);
   $('#setNotify').checked = !!S.prefs.notify;
   $('#setTray').checked = !!S.prefs.tray;
   const r = await leve.settings.get();
@@ -463,6 +514,8 @@ window.startStore = async () => {
   S.prefs = prefs.ok ? prefs.data : {};
   S.saved = saved.ok ? saved.data : [];
   applyWindowStyle(S.prefs.windowStyle);
+  applyTheme(S.prefs.theme);
+  applyLoaderColor(S.prefs.loaderColor);
   await loadCatalog(false, 'fast');
   text.textContent = 'Quase lá…';
   refreshInstalled();

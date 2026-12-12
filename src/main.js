@@ -42,7 +42,8 @@ if (!app.requestSingleInstanceLock()) {
 app.setAppUserModelId('app.leve.otimizador');
 
 function createWindow() {
-  nativeTheme.themeSource = 'light'; // o visual do Leve é claro
+  // Tema escolhido nas Configurações (claro, escuro ou do sistema); também deixa o vidro da janela na cor certa.
+  nativeTheme.themeSource = ['light', 'dark', 'system'].includes(store.getPrefs().theme) ? store.getPrefs().theme : 'light';
   win = new BrowserWindow({
     width: 1080,
     height: 700,
@@ -168,6 +169,8 @@ ipcMain.handle('store:setPrefs', safe((patch) => {
   if (Array.isArray(patch.interests)) clean.interests = patch.interests.map(String).slice(0, 10);
   for (const k of ['onboarded', 'notify', 'tray']) if (typeof patch[k] === 'boolean') clean[k] = patch[k];
   if (patch.windowStyle === 'mac' || patch.windowStyle === 'windows') clean.windowStyle = patch.windowStyle;
+  if (['light', 'dark', 'system'].includes(patch.theme)) { clean.theme = patch.theme; nativeTheme.themeSource = patch.theme; }
+  if (['leve', 'random', 'theme'].includes(patch.loaderColor)) clean.loaderColor = patch.loaderColor;
   const prefs = store.setPrefs(clean);
   applyTray(prefs.tray);
   return prefs;
@@ -219,7 +222,12 @@ ipcMain.handle('store:toggleSaved', safe((id) => store.toggleSaved(String(id))))
 // Instalados: nomes dos programas do Windows + apps do menu Iniciar (cobre os da Microsoft Store).
 ipcMain.handle('store:installed', safe(async () => {
   const [progs, starts] = await Promise.all([sys.listPrograms(), sys.listStartApps()]);
-  return [...progs.map((p) => p.name), ...starts.map((s) => s.name)];
+  return [...progs.map((p) => p.name), ...starts.map((s) => s.name), ...store.installedByPath(store.lastApps())];
+}));
+ipcMain.handle('store:runCommand', safe((id, index) => {
+  const entry = store.findApp(String(id)); // o comando vem do catálogo baixado, nunca da tela
+  if (!entry) throw new Error('App não encontrado na loja.');
+  return store.runCommandStep(entry, Number(index) || 0);
 }));
 
 // Acha o app no menu Iniciar pelo nome que a loja usa para detectar a instalação.

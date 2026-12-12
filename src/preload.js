@@ -23,6 +23,7 @@ contextBridge.exposeInMainWorld('leve', {
     install: (id) => invoke('store:install', id),
     saveWave: (id) => invoke('store:saveWave', id),
     launch: (id) => invoke('store:launch', id),
+    runCommand: (id, i) => invoke('store:runCommand', id, i),
     shortcut: (id) => invoke('store:shortcut', id),
     onProgress: (fn) => on('store:progress', fn),
     onOpenApp: (fn) => on('open-app', fn)

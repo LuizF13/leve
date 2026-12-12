@@ -75,7 +75,7 @@ const getNotified = () => readJson('avisos-notificados.json', []);
 const addNotified = (ids) => writeJson('avisos-notificados.json', [...new Set([...getNotified(), ...ids])]);
 
 // ---------- Preferências e salvos ----------
-const DEFAULT_PREFS = { interests: null, onboarded: false, notify: false, tray: false, windowStyle: 'mac' };
+const DEFAULT_PREFS = { interests: null, onboarded: false, notify: false, tray: false, windowStyle: 'mac', theme: 'light', loaderColor: 'leve' };
 const getPrefs = () => ({ ...DEFAULT_PREFS, ...readJson('preferencias.json', {}) });
 function setPrefs(patch) { const p = { ...getPrefs(), ...patch }; writeJson('preferencias.json', p); return p; }
 
@@ -159,6 +159,37 @@ async function install(app, onStep, { dryRun = false } = {}) {
   return { ok: true, sha256: sha, defender: scan.available };
 }
 
+// ---------- Instalação por comando oficial (ex.: Spicetify) ----------
+// Só aceita "iwr -useb <script .ps1 no GitHub do próprio dono do app> | iex".
+function commandStep(app, index) {
+  const step = app && app.install && app.install.type === 'command' && app.install.steps && app.install.steps[index];
+  if (!step) throw new Error('Esse app não tem comando de instalação.');
+  const owner = String(app.repo || '').split('/')[0];
+  const re = new RegExp(`^iwr -useb https://raw\\.githubusercontent\\.com/${owner.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}/[\\w.-]+/[\\w./-]+\\.ps1 \\| iex$`, 'i');
+  if (!owner || !re.test(step.command)) throw new Error('Comando fora do GitHub oficial do app. Bloqueado por segurança.');
+  return step;
+}
+
+// Roda como usuário normal (o Explorer abre o .cmd fora do modo administrador do Leve), numa janela visível.
+function runCommandStep(app, index) {
+  const step = commandStep(app, index);
+  const dir = path.join(os.tmpdir(), 'leve-comandos');
+  fs.mkdirSync(dir, { recursive: true });
+  const file = path.join(dir, `${app.id}-${index}.cmd`);
+  const ps = step.command.replace(/"/g, '\\"');
+  fs.writeFileSync(file, `@echo off\r\ntitle ${app.name} - ${step.label}\r\necho Leve: rodando o comando oficial do ${app.name}\r\necho ${step.command.replace(/[|&<>^]/g, '^$&')}\r\necho.\r\npowershell -NoProfile -ExecutionPolicy Bypass -Command "${ps}"\r\necho.\r\necho Pronto. Pode fechar esta janela.\r\npause >nul\r\n`);
+  spawn('explorer.exe', [file], { detached: true, stdio: 'ignore', windowsHide: false }).unref();
+  return { ok: true };
+}
+
+// Apps sem atalho no menu Iniciar (ferramentas de linha de comando) são detectados pelo arquivo.
+function installedByPath(apps) {
+  return (apps || [])
+    .filter((a) => a.detectPath)
+    .filter((a) => fs.existsSync(a.detectPath.replace(/%([^%]+)%/g, (_, v) => process.env[v] || '')))
+    .map((a) => a.name);
+}
+
 // ---------- Arquivos .wave ----------
 // Um .wave é um atalho para um app da loja: dois cliques abrem o Leve na página do app.
 function readWave(p) {
@@ -172,4 +203,4 @@ function writeWave(p, app) {
   fs.writeFileSync(p, JSON.stringify({ format: 'leve-wave', version: 1, app: app.id, name: app.name, repo: app.repo || null }, null, 2));
 }
 
-module.exports = { getNotices, markNoticesRead, getNotified, addNotified, setDataDir, getCatalog, findApp, getPrefs, setPrefs, getSaved, toggleSaved, install, readWave, writeWave };
+module.exports = { getNotices, markNoticesRead, getNotified, addNotified, setDataDir, getCatalog, findApp, commandStep, runCommandStep, installedByPath, lastApps: () => (lastCatalog ? lastCatalog.apps : []), getPrefs, setPrefs, getSaved, toggleSaved, install, readWave, writeWave };
