@@ -6,6 +6,26 @@ const crypto = require('crypto');
 const { spawn } = require('child_process');
 
 const CATALOG_URL = 'https://raw.githubusercontent.com/LuizF13/leve/main/catalog/catalog.json';
+
+// O servidor raw do GitHub guarda cópias antigas do "main" por vários minutos.
+// Pegando o número do último commit (sem usar a API, que tem limite), o arquivo vem sempre atualizado.
+let headCache = { sha: null, at: 0 };
+async function latestSha() {
+  if (headCache.sha && Date.now() - headCache.at < 60000) return headCache.sha;
+  try {
+    const ctrl = new AbortController();
+    const t = setTimeout(() => ctrl.abort(), 5000);
+    const res = await fetch('https://github.com/LuizF13/leve.git/info/refs?service=git-upload-pack', { signal: ctrl.signal, headers: { 'User-Agent': 'git/2.0 (leve)' } });
+    clearTimeout(t);
+    const m = (await res.text()).match(/([0-9a-f]{40}) refs\/heads\/main/);
+    if (m) headCache = { sha: m[1], at: Date.now() };
+  } catch { /* usa o main mesmo */ }
+  return headCache.sha;
+}
+async function freshUrl(url) {
+  const sha = await latestSha();
+  return sha ? url.replace('/main/', `/${sha}/`) : `${url}?t=${Date.now()}`;
+}
 const BUNDLED = path.join(__dirname, '..', 'catalog', 'catalog.json');
 
 let dataDir = os.tmpdir();
@@ -35,7 +55,7 @@ async function loadCatalog() {
   try {
     const ctrl = new AbortController();
     const t = setTimeout(() => ctrl.abort(), 8000);
-    const res = await fetch(`${CATALOG_URL}?t=${Date.now()}`, { signal: ctrl.signal, headers: { 'Cache-Control': 'no-cache' } });
+    const res = await fetch(await freshUrl(CATALOG_URL), { signal: ctrl.signal });
     clearTimeout(t);
     if (!res.ok) throw new Error(String(res.status));
     const data = await res.json();
@@ -55,7 +75,7 @@ const NOTICES_URL = 'https://raw.githubusercontent.com/LuizF13/leve/main/catalog
 async function getNotices() {
   let items = [];
   try {
-    const res = await fetch(`${NOTICES_URL}?t=${Date.now()}`, { headers: { 'Cache-Control': 'no-cache' } });
+    const res = await fetch(await freshUrl(NOTICES_URL));
     if (res.ok) { items = (await res.json()).avisos || []; writeJson('avisos-cache.json', items); }
   } catch { items = readJson('avisos-cache.json', []); }
   items = items

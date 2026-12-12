@@ -65,6 +65,8 @@ function createWindow() {
   win.loadFile(path.join(__dirname, '..', 'renderer', 'index.html'));
   // Mostra já com a tela de carregamento; ao iniciar com o Windows, fica minimizado.
   win.once('ready-to-show', () => {
+    // Testes de desenvolvimento: abre fora da tela e sem foco, para não atrapalhar quem está usando o PC.
+    if (!app.isPackaged && process.env.LEVE_SHOT) { win.setPosition(-4000, 0); win.setFocusable(false); win.showInactive(); return; }
     if (AUTOSTART) { win.showInactive(); win.minimize(); } else { win.show(); }
   });
   win.webContents.once('did-finish-load', () => { if (pendingWave) { send('open-app', pendingWave); pendingWave = null; } });

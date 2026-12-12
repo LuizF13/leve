@@ -246,11 +246,11 @@ function renderDetail() {
         ${mainBtn}
         <div class="detail-sub-actions">
           <button class="btn outline icon-only" id="saveBtn" title="${saved ? 'Remover dos salvos' : 'Salvar para depois'}">${icon(saved ? 'bookmarkFill' : 'bookmark')}</button>
-          ${installed && a.id !== 'leve'
+          ${installed && a.id !== 'leve' && !isCommand
             ? `<button class="btn outline" id="shortcutBtn" title="Criar atalho na área de trabalho">${icon('desktop')}Atalho</button>`
             : `<button class="btn outline" id="waveBtn" title="Salvar um atalho .wave deste app">${icon('link')}Atalho .wave</button>`}
         </div>
-        ${installed && a.latest && a.id !== 'leve' && !busy ? '<button class="link small-link" id="reinstallBtn">Instalar de novo</button>' : ''}
+        ${installed && a.latest && a.id !== 'leve' && !busy && !isCommand ? '<button class="link small-link" id="reinstallBtn">Instalar de novo</button>' : ''}
       </div>
     </div>
     ${p ? `<div class="card">${progressHtml(p)}</div>` : ''}
