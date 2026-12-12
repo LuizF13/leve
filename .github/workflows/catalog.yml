@@ -1,0 +1,75 @@
+# Robô da loja do Leve:
+# - confere cada envio de app (identidade do dono do repositório, instalador, antivírus)
+# - coloca na loja quando o dono põe a etiqueta "aprovado"
+# - a cada 6 horas atualiza versões, downloads, joinhas e VirusTotal de todos os apps
+name: Loja
+
+on:
+  issues:
+    types: [opened, edited, labeled]
+  schedule:
+    - cron: '17 */6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: loja
+  cancel-in-progress: false
+
+jobs:
+  conferir-envio:
+    if: github.event_name == 'issues' && (github.event.action == 'opened' || github.event.action == 'edited') && (contains(github.event.issue.labels.*.name, 'envio') || startsWith(github.event.issue.title, '[Envio]'))
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node catalog/scripts/review.mjs check
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VT_API_KEY: ${{ secrets.VT_API_KEY }}
+
+  aprovar:
+    if: github.event_name == 'issues' && github.event.action == 'labeled' && github.event.label.name == 'aprovado'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node catalog/scripts/review.mjs approve
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - run: node catalog/scripts/refresh.mjs
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VT_API_KEY: ${{ secrets.VT_API_KEY }}
+      - name: Salvar catálogo
+        run: |
+          git config user.name "leve-loja[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add catalog/catalog.json
+          git diff --cached --quiet || (git commit -m "Loja: novo app aprovado (#${{ github.event.issue.number }})" && git push)
+
+  atualizar:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node catalog/scripts/refresh.mjs
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VT_API_KEY: ${{ secrets.VT_API_KEY }}
+      - name: Salvar catálogo
+        run: |
+          git config user.name "leve-loja[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add catalog/catalog.json
+          git diff --cached --quiet || (git commit -m "Loja: dados atualizados" && git push)

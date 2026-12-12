@@ -1,22 +1,38 @@
-const { app, BrowserWindow, ipcMain, nativeTheme, nativeImage, shell, dialog } = require('electron');
+const { app, BrowserWindow, ipcMain, nativeTheme, nativeImage, shell, dialog, Notification, Tray, Menu } = require('electron');
 const fs = require('fs');
 const path = require('path');
 const os = require('os');
 const sys = require('./system');
+const store = require('./store');
 
 let win;
 let updater = null;
+let pendingWave = null;
+const AUTOSTART = process.argv.includes('--autostart');
+
+// Arquivos .wave: dois cliques abrem o Leve na página do app.
+function waveFromArgs(argv) {
+  const p = argv.find((a) => /\.wave$/i.test(a));
+  return p ? store.readWave(p) : null;
+}
+function openWave(id) {
+  if (!id) return;
+  if (win && !win.webContents.isLoading()) send('open-app', id); else pendingWave = id;
+}
 
 // Uma janela só: abrir de novo traz a existente pra frente.
 if (!app.requestSingleInstanceLock()) {
   app.quit();
 } else {
-  app.on('second-instance', () => {
-    if (win) { if (win.isMinimized()) win.restore(); win.focus(); }
+  app.on('second-instance', (_e, argv) => {
+    if (win) { if (win.isMinimized()) win.restore(); win.show(); win.focus(); }
+    openWave(waveFromArgs(argv));
   });
 }
 
 app.setAppUserModelId('app.leve.otimizador');
+// Só em testes de desenvolvimento: pasta de dados separada, para não mexer nas preferências reais.
+if (!app.isPackaged && process.env.LEVE_USERDATA) app.setPath('userData', process.env.LEVE_USERDATA);
 
 function createWindow() {
   nativeTheme.themeSource = 'light'; // o visual do Leve é claro
@@ -39,16 +55,28 @@ function createWindow() {
   });
   win.removeMenu();
   win.loadFile(path.join(__dirname, '..', 'renderer', 'index.html'));
-  win.once('ready-to-show', () => win.show());
+  // Mostra já com a tela de carregamento; ao iniciar com o Windows, fica minimizado.
+  win.once('ready-to-show', () => {
+    if (AUTOSTART) { win.showInactive(); win.minimize(); } else { win.show(); }
+  });
+  win.webContents.once('did-finish-load', () => { if (pendingWave) { send('open-app', pendingWave); pendingWave = null; } });
   // Só para testes de desenvolvimento: LEVE_SHOT=arquivo.png tira um print e fecha.
   if (!app.isPackaged && process.env.LEVE_SHOT) {
+    win.webContents.on('console-message', (e, level, message, line, source) => fs.appendFileSync(`${process.env.LEVE_SHOT}.log`, `[janela] ${e.level ?? level} ${e.message ?? message} (${e.sourceId ?? source}:${e.lineNumber ?? line})\n`));
     win.webContents.once('did-finish-load', async () => {
-      const page = process.env.LEVE_PAGE || 'overview';
-      await win.webContents.executeJavaScript(`go(${JSON.stringify(page)})`);
-      if (process.env.LEVE_SCROLL) setTimeout(() => win.webContents.executeJavaScript(`document.getElementById('scroller').scrollTop = ${Number(process.env.LEVE_SCROLL)}`), 3500);
-      setTimeout(async () => { fs.writeFileSync(process.env.LEVE_SHOT, (await win.capturePage()).toPNG()); app.quit(); }, 5000);
+      const page = process.env.LEVE_PAGE || '';
+      const wait = Number(process.env.LEVE_WAIT || 5000);
+      const js = page.startsWith('detail:') ? `openDetail(${JSON.stringify(page.slice(7))}, 'home')` : page ? `go(${JSON.stringify(page)})` : '0';
+      setTimeout(() => win.webContents.executeJavaScript(js), 2000);
+      if (process.env.LEVE_DEBUG) setTimeout(async () => fs.appendFileSync(`${process.env.LEVE_SHOT}.log`, String(await win.webContents.executeJavaScript(process.env.LEVE_DEBUG).catch((e) => 'ERRO ' + e.message)) + '\n'), wait - 300);
+      if (process.env.LEVE_SCROLL) setTimeout(() => win.webContents.executeJavaScript(`document.getElementById('scroller').scrollTop = ${Number(process.env.LEVE_SCROLL)}`), wait - 800);
+      setTimeout(async () => { fs.writeFileSync(process.env.LEVE_SHOT, (await win.capturePage()).toPNG()); quitting = true; app.quit(); }, wait);
     });
   }
+  // Com "continuar em segundo plano" ligado, fechar só esconde a janela.
+  win.on('close', (e) => {
+    if (!quitting && store.getPrefs().tray) { e.preventDefault(); win.hide(); }
+  });
   win.on('maximize', () => send('window:state', { maximized: true }));
   win.on('unmaximize', () => send('window:state', { maximized: false }));
   // Links externos abrem no navegador, nunca dentro do app.
@@ -125,6 +153,90 @@ ipcMain.handle('startup:add', safe(async () => {
   return sys.addStartup(r.filePaths[0]);
 }));
 ipcMain.handle('startup:remove', safe((item) => sys.removeStartup(item)));
+// ---------- Loja ----------
+ipcMain.handle('store:catalog', safe((mode) => store.getCatalog(mode === 'fast' ? 'fast' : 'online')));
+ipcMain.handle('store:prefs', safe(() => store.getPrefs()));
+ipcMain.handle('store:setPrefs', safe((patch) => {
+  const clean = {};
+  if (Array.isArray(patch.interests)) clean.interests = patch.interests.map(String).slice(0, 10);
+  for (const k of ['onboarded', 'notify', 'tray']) if (typeof patch[k] === 'boolean') clean[k] = patch[k];
+  const prefs = store.setPrefs(clean);
+  applyTray(prefs.tray);
+  return prefs;
+}));
+
+// ---------- Avisos e notificações ----------
+function notify(title, body, onClick) {
+  if (!store.getPrefs().notify || !Notification.isSupported()) return;
+  const n = new Notification({ title, body, icon: path.join(__dirname, '..', 'build', 'icon.png'), silent: false });
+  n.on('click', () => { showWindow(); if (onClick) onClick(); });
+  n.show();
+}
+async function pollNotices() {
+  const { items } = await store.getNotices();
+  const notified = store.getNotified();
+  const fresh = items.filter((a) => !notified.includes(a.id));
+  // Na primeira vez, só guarda os avisos antigos sem notificar.
+  if (notified.length || store.getPrefs().onboarded) fresh.slice(0, 3).forEach((a) => notify(a.title, a.text, () => send('open-page', 'notices')));
+  store.addNotified(fresh.map((a) => a.id));
+  send('notices', items);
+}
+ipcMain.handle('notices:list', safe(async () => (await store.getNotices()).items));
+ipcMain.handle('notices:read', safe((ids) => { store.markNoticesRead(asList(ids)); return true; }));
+const asList = (x) => (Array.isArray(x) ? x.map(String) : []);
+
+// ---------- Segundo plano (perto do relógio) ----------
+let tray = null;
+let quitting = false;
+function showWindow() { if (!win) return; if (win.isMinimized()) win.restore(); win.show(); win.focus(); }
+function applyTray(enabled) {
+  if (enabled && !tray) {
+    tray = new Tray(nativeImage.createFromPath(path.join(__dirname, '..', 'build', 'icon.png')).resize({ width: 16, height: 16 }));
+    tray.setToolTip('Leve');
+    tray.setContextMenu(Menu.buildFromTemplate([
+      { label: 'Abrir o Leve', click: showWindow },
+      { label: 'Avisos', click: () => { showWindow(); send('open-page', 'notices'); } },
+      { type: 'separator' },
+      { label: 'Sair', click: () => { quitting = true; app.quit(); } }
+    ]));
+    tray.on('click', showWindow);
+  } else if (!enabled && tray) {
+    tray.destroy();
+    tray = null;
+  }
+}
+app.on('before-quit', () => { quitting = true; });
+ipcMain.handle('store:saved', safe(() => store.getSaved()));
+ipcMain.handle('store:toggleSaved', safe((id) => store.toggleSaved(String(id))));
+ipcMain.handle('store:installed', safe(async () => (await sys.listPrograms()).map((p) => p.name)));
+ipcMain.handle('store:install', safe(async (id) => {
+  const entry = store.findApp(String(id)); // link e impressão digital vêm do catálogo baixado, não da tela
+  if (!entry) throw new Error('App não encontrado na loja.');
+  return store.install(entry, (s) => send('store:progress', { id: entry.id, ...s }));
+}));
+ipcMain.handle('store:saveWave', safe(async (id) => {
+  const entry = store.findApp(String(id));
+  if (!entry) throw new Error('App não encontrado na loja.');
+  const r = await dialog.showSaveDialog(win, { title: 'Salvar atalho .wave', defaultPath: path.join(app.getPath('desktop'), `${entry.name}.wave`), filters: [{ name: 'Atalho da loja do Leve', extensions: ['wave'] }] });
+  if (r.canceled || !r.filePath) return { canceled: true };
+  store.writeWave(r.filePath, entry);
+  return { path: r.filePath };
+}));
+ipcMain.handle('open:external', safe((url) => {
+  if (!/^https:\/\/[\w.-]+(\/|$)/.test(String(url))) throw new Error('Link inválido.');
+  return shell.openExternal(String(url));
+}));
+
+// ---------- Configurações ----------
+const autostartTarget = () => (app.isPackaged
+  ? { exe: process.execPath, args: ['--autostart'] }
+  : { exe: process.execPath, args: [app.getAppPath(), '--autostart'] });
+ipcMain.handle('settings:get', safe(async () => ({ autostart: await sys.getAutoStart() })));
+ipcMain.handle('settings:autostart', safe(async (enable) => {
+  const t = autostartTarget();
+  return sys.setAutoStart(!!enable, t.exe, t.args);
+}));
+
 ipcMain.handle('app:relaunchAdmin', safe(async () => {
   if (sys.isAdmin()) return true;
   app.releaseSingleInstanceLock();
@@ -156,7 +268,10 @@ function setupUpdater() {
   updater.on('update-available', (i) => send('update', { state: 'available', version: i.version }));
   updater.on('update-not-available', () => send('update', { state: 'latest' }));
   updater.on('download-progress', (p) => send('update', { state: 'downloading', percent: Math.round(p.percent) }));
-  updater.on('update-downloaded', (i) => send('update', { state: 'ready', version: i.version }));
+  updater.on('update-downloaded', (i) => {
+    send('update', { state: 'ready', version: i.version });
+    notify(`Leve ${i.version} está pronto`, 'Reinicie o Leve para usar a versão nova.', () => send('open-page', 'about'));
+  });
   updater.on('error', () => send('update', { state: 'error' }));
   const check = () => updater.checkForUpdates().catch(() => send('update', { state: 'error' }));
   setTimeout(check, 4000);
@@ -168,10 +283,15 @@ ipcMain.handle('update:check', safe(async () => {
   await updater.checkForUpdates();
   return true;
 }));
-ipcMain.on('update:install', () => { if (updater) updater.quitAndInstall(false, true); });
+ipcMain.on('update:install', () => { if (updater) { quitting = true; updater.quitAndInstall(false, true); } });
 
 app.whenReady().then(async () => {
   sys.setDataDir(app.getPath('userData'));
+  store.setDataDir(app.getPath('userData'));
+  pendingWave = waveFromArgs(process.argv);
+  applyTray(store.getPrefs().tray);
+  setTimeout(() => pollNotices().catch(() => {}), 6000);
+  setInterval(() => pollNotices().catch(() => {}), 30 * 60 * 1000);
   await sys.detectAdmin().catch(() => false);
   createWindow();
   win.webContents.once('did-finish-load', setupUpdater);

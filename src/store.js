@@ -1,0 +1,175 @@
+// Loja do Leve: catálogo, salvos, preferências e instalação segura.
+const fs = require('fs');
+const path = require('path');
+const os = require('os');
+const crypto = require('crypto');
+const { spawn } = require('child_process');
+
+const CATALOG_URL = 'https://raw.githubusercontent.com/LuizF13/leve/main/catalog/catalog.json';
+const BUNDLED = path.join(__dirname, '..', 'catalog', 'catalog.json');
+
+let dataDir = os.tmpdir();
+const file = (name) => path.join(dataDir, name);
+const readJson = (name, fallback) => { try { return JSON.parse(fs.readFileSync(file(name), 'utf8')); } catch { return fallback; } };
+const writeJson = (name, value) => { fs.mkdirSync(dataDir, { recursive: true }); fs.writeFileSync(file(name), JSON.stringify(value, null, 2)); };
+
+function setDataDir(dir) { dataDir = dir; }
+
+// ---------- Catálogo ----------
+// Busca a versão mais nova no GitHub; sem internet, usa a última salva ou a que veio com o app.
+let lastCatalog = null;
+const findApp = (id) => (lastCatalog && lastCatalog.apps.find((a) => a.id === id)) || null;
+
+// mode 'fast': responde na hora com a última lista salva (ou a que veio no app).
+async function getCatalog(mode) {
+  if (mode === 'fast') {
+    const cached = readJson('catalogo-cache.json', null);
+    lastCatalog = cached ? { ...cached, source: 'cache' } : { ...JSON.parse(fs.readFileSync(BUNDLED, 'utf8')), source: 'bundled' };
+    return lastCatalog;
+  }
+  lastCatalog = await loadCatalog();
+  return lastCatalog;
+}
+
+async function loadCatalog() {
+  try {
+    const ctrl = new AbortController();
+    const t = setTimeout(() => ctrl.abort(), 8000);
+    const res = await fetch(`${CATALOG_URL}?t=${Date.now()}`, { signal: ctrl.signal, headers: { 'Cache-Control': 'no-cache' } });
+    clearTimeout(t);
+    if (!res.ok) throw new Error(String(res.status));
+    const data = await res.json();
+    if (!Array.isArray(data.apps)) throw new Error('catálogo inválido');
+    writeJson('catalogo-cache.json', data);
+    return { ...data, source: 'online' };
+  } catch {
+    const cached = readJson('catalogo-cache.json', null);
+    if (cached) return { ...cached, source: 'cache' };
+    return { ...JSON.parse(fs.readFileSync(BUNDLED, 'utf8')), source: 'bundled' };
+  }
+}
+
+// ---------- Avisos ----------
+// Você escreve os avisos em catalog/avisos.json no GitHub; todo mundo recebe.
+const NOTICES_URL = 'https://raw.githubusercontent.com/LuizF13/leve/main/catalog/avisos.json';
+async function getNotices() {
+  let items = [];
+  try {
+    const res = await fetch(`${NOTICES_URL}?t=${Date.now()}`, { headers: { 'Cache-Control': 'no-cache' } });
+    if (res.ok) { items = (await res.json()).avisos || []; writeJson('avisos-cache.json', items); }
+  } catch { items = readJson('avisos-cache.json', []); }
+  items = items
+    .filter((a) => a && a.id && a.titulo)
+    .map((a) => ({ id: String(a.id), title: String(a.titulo), text: String(a.texto || ''), date: a.data || null, link: /^https:\/\//.test(a.link || '') ? a.link : null }))
+    .sort((a, b) => String(b.date).localeCompare(String(a.date)));
+  const seen = readJson('avisos-vistos.json', []);
+  return { items: items.map((a) => ({ ...a, unread: !seen.includes(a.id) })), seen };
+}
+function markNoticesRead(ids) {
+  const seen = new Set(readJson('avisos-vistos.json', []));
+  ids.forEach((id) => seen.add(String(id)));
+  writeJson('avisos-vistos.json', [...seen]);
+}
+// Avisos já notificados no Windows (para não repetir a notificação).
+const getNotified = () => readJson('avisos-notificados.json', []);
+const addNotified = (ids) => writeJson('avisos-notificados.json', [...new Set([...getNotified(), ...ids])]);
+
+// ---------- Preferências e salvos ----------
+const DEFAULT_PREFS = { interests: null, onboarded: false, notify: false, tray: false };
+const getPrefs = () => ({ ...DEFAULT_PREFS, ...readJson('preferencias.json', {}) });
+function setPrefs(patch) { const p = { ...getPrefs(), ...patch }; writeJson('preferencias.json', p); return p; }
+
+const getSaved = () => readJson('salvos.json', []);
+function toggleSaved(id) {
+  const list = getSaved();
+  const next = list.includes(id) ? list.filter((x) => x !== id) : [...list, id];
+  writeJson('salvos.json', next);
+  return next;
+}
+
+// ---------- Instalação segura ----------
+// 1) baixa do Release do GitHub  2) confere a impressão digital SHA-256 com a do catálogo
+// 3) passa o Windows Defender no arquivo  4) abre o instalador oficial
+function defenderScan(target) {
+  const exe = path.join(process.env.ProgramFiles || 'C:\\Program Files', 'Windows Defender', 'MpCmdRun.exe');
+  if (!fs.existsSync(exe)) return Promise.resolve({ available: false });
+  return new Promise((resolve) => {
+    const p = spawn(exe, ['-Scan', '-ScanType', '3', '-File', target, '-DisableRemediation'], { windowsHide: true });
+    let out = '';
+    p.stdout.on('data', (d) => (out += d.toString()));
+    p.on('close', (code) => resolve({ available: true, clean: code === 0, threat: code === 2, code, out: out.slice(-400) }));
+    p.on('error', () => resolve({ available: false }));
+  });
+}
+
+async function install(app, onStep, { dryRun = false } = {}) {
+  const latest = app && app.latest;
+  if (!latest || !latest.url || !latest.sha256) throw new Error('Esse app ainda não tem instalador disponível.');
+  if (!/^https:\/\/(github\.com|objects\.githubusercontent\.com|release-assets\.githubusercontent\.com)\//.test(latest.url)) throw new Error('Endereço de download não confiável.');
+
+  const dir = path.join(os.tmpdir(), 'leve-downloads', app.id);
+  fs.mkdirSync(dir, { recursive: true });
+  const safeName = path.basename(latest.assetName || 'instalador.exe').replace(/[^\w.\- ]/g, '_');
+  const target = path.join(dir, safeName);
+
+  // 1) Download com progresso, calculando a impressão digital ao mesmo tempo.
+  onStep({ step: 'download', percent: 0 });
+  const res = await fetch(latest.url, { redirect: 'follow' });
+  if (!res.ok || !res.body) throw new Error(`Falha ao baixar (${res.status}).`);
+  const total = Number(res.headers.get('content-length')) || latest.size || 0;
+  const hash = crypto.createHash('sha256');
+  const out = fs.createWriteStream(target);
+  let got = 0;
+  let lastPct = -1;
+  for await (const chunk of res.body) {
+    hash.update(chunk);
+    if (!out.write(chunk)) await new Promise((r) => out.once('drain', r));
+    got += chunk.length;
+    const pct = total ? Math.floor((got / total) * 100) : 0;
+    if (pct !== lastPct) { lastPct = pct; onStep({ step: 'download', percent: pct, got, total }); }
+  }
+  await new Promise((r) => out.end(r));
+
+  // 2) Impressão digital: o arquivo precisa ser idêntico ao que foi aprovado.
+  onStep({ step: 'hash' });
+  const sha = hash.digest('hex');
+  if (sha.toLowerCase() !== latest.sha256.toLowerCase()) {
+    fs.rmSync(target, { force: true });
+    throw new Error('O arquivo baixado é diferente do aprovado na loja. Instalação cancelada por segurança.');
+  }
+
+  // 3) Antivírus do Windows.
+  onStep({ step: 'scan' });
+  const scan = await defenderScan(target);
+  if (scan.available && !scan.clean) {
+    fs.rmSync(target, { force: true });
+    throw new Error(scan.threat ? 'O Windows Defender encontrou uma ameaça. O arquivo foi apagado.' : 'O Windows Defender não conseguiu analisar o arquivo. Instalação cancelada.');
+  }
+
+  if (dryRun) { fs.rmSync(target, { force: true }); return { ok: true, sha256: sha, defender: scan.available, dryRun: true }; }
+
+  // 4) Abre o instalador oficial (o Windows cuida das permissões dele).
+  onStep({ step: 'install' });
+  await new Promise((resolve, reject) => {
+    const ps = spawn('powershell.exe', ['-NoProfile', '-NonInteractive', '-WindowStyle', 'Hidden', '-Command', `Start-Process -FilePath '${target.replace(/'/g, "''")}'`], { windowsHide: true });
+    ps.on('close', (code) => (code === 0 ? resolve() : reject(new Error('Não consegui abrir o instalador.'))));
+    ps.on('error', reject);
+  });
+  onStep({ step: 'done', defender: scan.available });
+  return { ok: true, sha256: sha, defender: scan.available };
+}
+
+// ---------- Arquivos .wave ----------
+// Um .wave é um atalho para um app da loja: dois cliques abrem o Leve na página do app.
+function readWave(p) {
+  try {
+    const data = JSON.parse(fs.readFileSync(p, 'utf8'));
+    if (data && typeof data.app === 'string' && /^[a-z0-9-]+$/.test(data.app)) return data.app;
+  } catch { /* inválido */ }
+  return null;
+}
+function writeWave(p, app) {
+  fs.writeFileSync(p, JSON.stringify({ format: 'leve-wave', version: 1, app: app.id, name: app.name, repo: app.repo || null }, null, 2));
+}
+
+module.exports = { getNotices, markNoticesRead, getNotified, addNotified, setDataDir, getCatalog, findApp, getPrefs, setPrefs, getSaved, toggleSaved, install, readWave, writeWave };

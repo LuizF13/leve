@@ -483,6 +483,29 @@ async function uninstallProgram(id) {
   return { ok: true };
 }
 
+// ---------- Abrir o Leve com o Windows ----------
+// O Leve roda como administrador, e o Windows ignora apps de admin na chave Run.
+// Por isso usa uma tarefa agendada "ao entrar no Windows" com privilégio mais alto. Vem desligado.
+const TASK = 'Leve - abrir com o Windows';
+async function getAutoStart() {
+  const { out } = await runPS(`if (Get-ScheduledTask -TaskName ${psStr(TASK)} -ErrorAction SilentlyContinue) { 'sim' } else { 'nao' }`);
+  return out.trim() === 'sim';
+}
+async function setAutoStart(enable, exePath, args) {
+  if (enable) {
+    const argLine = args.map((a) => (/\s/.test(a) ? `"${a}"` : a)).join(' ');
+    await runAdmin(`
+$a = New-ScheduledTaskAction -Execute ${psStr(exePath)} -Argument ${psStr(argLine || '--autostart')}
+$t = New-ScheduledTaskTrigger -AtLogOn -User ([Security.Principal.WindowsIdentity]::GetCurrent().Name)
+$p = New-ScheduledTaskPrincipal -UserId ([Security.Principal.WindowsIdentity]::GetCurrent().Name) -LogonType Interactive -RunLevel Highest
+$s = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -ExecutionTimeLimit 0
+Register-ScheduledTask -TaskName ${psStr(TASK)} -Action $a -Trigger $t -Principal $p -Settings $s -Force -ErrorAction Stop | Out-Null`);
+  } else {
+    await runAdmin(`Unregister-ScheduledTask -TaskName ${psStr(TASK)} -Confirm:$false -ErrorAction SilentlyContinue`);
+  }
+  return getAutoStart();
+}
+
 // Abre um programa pedindo permissão de administrador (usado para reabrir o Leve como admin).
 async function startElevated(file, args, cwd) {
   const argPart = args.length ? ` -ArgumentList ${args.map(psStr).join(',')}` : '';
@@ -491,7 +514,7 @@ async function startElevated(file, args, cwd) {
 }
 
 module.exports = {
-  detectAdmin, isAdmin, setDataDir, startElevated,
+  detectAdmin, isAdmin, setDataDir, startElevated, getAutoStart, setAutoStart,
   listApps, closeApp, closeAppElevated,
   listStartup, setStartup, addStartup, removeStartup,
   listPrograms, uninstallProgram

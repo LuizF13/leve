@@ -1,7 +1,7 @@
 {
   "name": "leve",
   "productName": "Leve",
-  "version": "1.0.2",
+  "version": "1.1.0",
   "description": "Leve - otimizador simples: feche apps, controle a inicialização e desinstale programas.",
   "main": "src/main.js",
   "author": "Leve",
@@ -24,7 +24,17 @@
     "files": [
       "src/**/*",
       "renderer/**/*",
+      "catalog/catalog.json",
+      "catalog/avisos.json",
       "package.json"
+    ],
+    "fileAssociations": [
+      {
+        "ext": "wave",
+        "name": "LeveWave",
+        "description": "Atalho da loja do Leve",
+        "role": "Viewer"
+      }
     ],
     "win": {
       "target": "nsis",

@@ -1,0 +1,416 @@
+/* global leve, $, $$, esc, icon, toast, go, pageHooks, confirmSheet, current, fmtBytes */
+// Loja do Leve: Início, Explorar, página do app, Salvos, Enviar, Avisos, Configurações e primeira abertura.
+
+const S = { catalog: null, prefs: {}, saved: [], installed: [], notices: [], progress: {}, category: null, detailId: null, detailFrom: 'home' };
+const SUBMIT_URL = 'https://github.com/LuizF13/leve/issues/new?template=enviar-app.yml';
+
+const INTERESTS = [
+  { id: 'jogos', name: 'Jogos e desempenho', icon: 'fire', cats: ['otimizacao', 'audio'] },
+  { id: 'visual', name: 'Visual e personalização', icon: 'palette', cats: ['personalizacao', 'wallpapers', 'barra'] },
+  { id: 'iphone', name: 'Estilo iPhone e Mac', icon: 'island', cats: ['ilha', 'barra', 'personalizacao'] },
+  { id: 'produtividade', name: 'Produtividade', icon: 'apps', cats: ['produtividade'] },
+  { id: 'musica', name: 'Música e vídeo', icon: 'music', cats: ['audio', 'ilha'] },
+  { id: 'leve', name: 'Deixar o PC leve', icon: 'bolt', cats: ['otimizacao'] }
+];
+
+const LEVE_ACTIONS = [
+  { label: 'Fechar aplicativos pesados', page: 'apps', icon: 'apps', kw: 'fechar apps aplicativos processos memoria ram pesado travando' },
+  { label: 'Controlar a inicialização', page: 'startup', icon: 'startup', kw: 'inicializacao abrir sozinho ligar pc boot startup iniciar windows' },
+  { label: 'Desinstalar programas', page: 'uninstall', icon: 'uninstall', kw: 'desinstalar remover apagar programa' },
+  { label: 'Ver uso do PC', page: 'overview', icon: 'cpu', kw: 'cpu processador memoria ram desempenho visao geral uso' },
+  { label: 'Configurações', page: 'settings', icon: 'settings', kw: 'configuracoes notificacao notificacoes segundo plano abrir com windows interesses' },
+  { label: 'Enviar meu app para a loja', page: 'submit', icon: 'upload', kw: 'enviar app desenvolvedor dev publicar loja' }
+];
+
+const norm = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+const catName = (id) => (S.catalog?.categories.find((c) => c.id === id) || {}).name || '';
+const catIcon = (id) => (S.catalog?.categories.find((c) => c.id === id) || {}).icon || 'box';
+
+function fmtCount(n) {
+  n = Number(n) || 0;
+  if (n >= 1e6) return (n / 1e6).toFixed(n >= 1e7 ? 0 : 1).replace('.', ',').replace(/,0$/, '') + ' mi';
+  if (n >= 1e3) return (n / 1e3).toFixed(n >= 1e4 ? 0 : 1).replace('.', ',').replace(/,0$/, '') + ' mil';
+  return String(n);
+}
+const plural = (n) => (n === 1 ? '1 app' : `${n} apps`);
+const fmtDate = (d) => (d ? new Date(d).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' }) : '');
+
+function isInstalled(a) {
+  if (!a.detect) return false;
+  try { const re = new RegExp(a.detect, 'i'); return S.installed.some((n) => re.test(n)); } catch { return false; }
+}
+
+// ---------- Pedaços visuais ----------
+function appIcon(a, size = 'md') {
+  const src = a.icon || a.iconFallback || (a.badges?.official ? 'logo.png' : '');
+  return `<div class="store-icon ${size}">${src ? `<img src="${esc(src)}" alt="" referrerpolicy="no-referrer" data-fallback />` : icon(catIcon(a.category))}</div>`;
+}
+function wireImages(root) {
+  $$('img[data-fallback]', root).forEach((img) => img.addEventListener('error', () => {
+    const box = img.parentElement;
+    const a = S.catalog?.apps.find((x) => x.icon === img.getAttribute('src') || x.iconFallback === img.getAttribute('src'));
+    box.innerHTML = icon(a ? catIcon(a.category) : 'box');
+  }, { once: true }));
+}
+function seals(a, small) {
+  const out = [];
+  if (a.badges?.official) out.push(`<span class="seal official${small ? ' sm' : ''}" title="Feito pelo criador do Leve">${icon('verified')}Oficial</span>`);
+  else if (a.badges?.verified) out.push(`<span class="seal verified${small ? ' sm' : ''}" title="Testado e aprovado na loja">${icon('verified')}Verificado</span>`);
+  if (!small) out.push(a.openSource ? `<span class="seal open">${icon('code')}Código aberto</span>` : `<span class="seal closed">${icon('lock')}Código fechado</span>`);
+  return out.join('');
+}
+function appCard(a) {
+  const status = a.id === 'leve' ? '<span class="badge soft">Em uso</span>' : isInstalled(a) ? '<span class="badge soft">Instalado</span>' : !a.latest ? '<span class="badge outline">Em breve</span>' : '';
+  return `<button class="app-card" data-app="${esc(a.id)}">
+    <div class="app-card-top">${appIcon(a)}${status}</div>
+    <div class="app-card-name"><strong>${esc(a.name)}</strong>${seals(a, true)}</div>
+    <p class="app-card-desc">${esc(a.description)}</p>
+    <div class="app-card-meta"><span>${esc(catName(a.category))}</span><span>${icon('download')}${fmtCount(a.stats?.downloads)}</span>${a.stats?.likes ? `<span>${icon('like')}${fmtCount(a.stats.likes)}</span>` : ''}</div>
+  </button>`;
+}
+function appRowCompact(a, i) {
+  return `<button class="store-row" data-app="${esc(a.id)}">
+    <span class="rank">${i + 1}</span>${appIcon(a, 'sm')}
+    <div class="row-main"><div class="row-title"><span>${esc(a.name)}</span>${seals(a, true)}</div><div class="row-sub">${esc(a.description)}</div></div>
+    <span class="row-meta">${icon('download')} ${fmtCount(a.stats?.downloads)}</span>
+  </button>`;
+}
+function bindCards(root) {
+  wireImages(root);
+  $$('[data-app]', root).forEach((el) => el.addEventListener('click', () => openDetail(el.dataset.app, current)));
+}
+const emptyBox = (text) => `<div class="empty-box">${icon('box')}<p>${esc(text)}</p></div>`;
+
+// ---------- Recomendações ----------
+function scoreApp(a) {
+  const cats = new Set((S.prefs.interests || []).flatMap((id) => (INTERESTS.find((x) => x.id === id) || {}).cats || []));
+  let s = 0;
+  if (cats.has(a.category)) s += 100;
+  s += Math.log10((a.stats?.downloads || 0) + 1) * 6;
+  s += (a.stats?.likes || 0) * 2;
+  if (a.badges?.official) s += 25;
+  if (a.badges?.verified) s += 10;
+  if (!a.latest) s -= 40;
+  if (isInstalled(a)) s -= 30;
+  return s;
+}
+
+// ---------- Início ----------
+function greeting() {
+  const h = new Date().getHours();
+  return h < 5 ? 'Boa noite' : h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite';
+}
+function renderHome() {
+  $('#greeting').textContent = greeting();
+  if (!S.catalog) return;
+  const apps = S.catalog.apps;
+  $('#homeChips').innerHTML = S.catalog.categories.map((c) => `<button class="chip" data-cat="${esc(c.id)}">${icon(c.icon)}${esc(c.name)}</button>`).join('');
+  $$('#homeChips [data-cat]').forEach((b) => b.addEventListener('click', () => { S.category = b.dataset.cat; go('explore'); }));
+
+  const rec = apps.filter((a) => a.id !== 'leve').sort((a, b) => scoreApp(b) - scoreApp(a)).slice(0, 6);
+  $('#recommended').innerHTML = rec.map(appCard).join('') || emptyBox('Nenhum app ainda.');
+  $('#officialApps').innerHTML = apps.filter((a) => a.badges?.official).map(appCard).join('');
+  $('#popularApps').innerHTML = [...apps].filter((a) => a.latest).sort((a, b) => (b.stats?.downloads || 0) - (a.stats?.downloads || 0)).slice(0, 5).map(appRowCompact).join('');
+  bindCards($('#homeSections'));
+}
+
+function runSearch(q) {
+  const box = $('#searchResults');
+  const sections = $('#homeSections');
+  const nq = norm(q).trim();
+  if (!nq) { box.classList.add('hidden'); sections.classList.remove('hidden'); return; }
+  const words = nq.split(/\s+/);
+  const hit = (text) => words.every((w) => norm(text).includes(w));
+  const apps = (S.catalog?.apps || []).filter((a) => hit([a.name, a.description, a.longDescription, a.developer, catName(a.category), (a.tags || []).join(' ')].join(' ')))
+    .sort((a, b) => (norm(b.name).includes(words[0]) - norm(a.name).includes(words[0])) || scoreApp(b) - scoreApp(a));
+  const actions = LEVE_ACTIONS.filter((x) => words.some((w) => norm(x.label + ' ' + x.kw).includes(w)));
+  box.innerHTML = `
+    ${actions.length ? `<div class="section-head"><h2>No Leve</h2></div><div class="action-list">${actions.map((x) => `<button class="action-item" data-page="${x.page}">${icon(x.icon)}<span>${esc(x.label)}</span>${icon('chevron')}</button>`).join('')}</div>` : ''}
+    <div class="section-head"><h2>Apps</h2><span class="badge soft">${apps.length}</span></div>
+    ${apps.length ? `<div class="app-grid">${apps.map(appCard).join('')}</div>` : emptyBox(`Nada encontrado para "${q}".`)}`;
+  box.classList.remove('hidden');
+  sections.classList.add('hidden');
+  bindCards(box);
+  $$('.action-item', box).forEach((b) => b.addEventListener('click', () => go(b.dataset.page)));
+}
+$('#homeSearch').addEventListener('input', (e) => runSearch(e.target.value));
+document.addEventListener('keydown', (e) => {
+  if (e.ctrlKey && e.key.toLowerCase() === 'k') { e.preventDefault(); if (current !== 'home') go('home'); setTimeout(() => $('#homeSearch').focus(), 50); }
+});
+
+// ---------- Explorar ----------
+function renderExplore() {
+  if (!S.catalog) return;
+  const cats = S.catalog.categories;
+  const count = (id) => S.catalog.apps.filter((a) => a.category === id).length;
+  $('#catGrid').innerHTML = `<button class="cat-tile${!S.category ? ' active' : ''}" data-cat="">${icon('explore')}<strong>Todos</strong><span>${plural(S.catalog.apps.length)}</span></button>` +
+    cats.map((c) => `<button class="cat-tile${S.category === c.id ? ' active' : ''}" data-cat="${esc(c.id)}">${icon(c.icon)}<strong>${esc(c.name)}</strong><span>${plural(count(c.id))}</span></button>`).join('');
+  $$('#catGrid [data-cat]').forEach((b) => b.addEventListener('click', () => { S.category = b.dataset.cat || null; renderExplore(); }));
+  const list = S.catalog.apps.filter((a) => !S.category || a.category === S.category).sort((a, b) => scoreApp(b) - scoreApp(a));
+  $('#exploreTitle').textContent = S.category ? catName(S.category) : 'Todos os apps';
+  $('#exploreCount').textContent = plural(list.length);
+  $('#exploreList').innerHTML = list.map(appCard).join('') || emptyBox('Ainda não tem apps nessa categoria. Que tal enviar o seu?');
+  bindCards($('#exploreList'));
+}
+
+// ---------- Salvos ----------
+function renderSaved() {
+  if (!S.catalog) return;
+  const list = S.catalog.apps.filter((a) => S.saved.includes(a.id));
+  $('#savedList').innerHTML = list.map(appCard).join('') || emptyBox('Você ainda não salvou nenhum app. Use o botão de salvar na página de um app.');
+  bindCards($('#savedList'));
+  $('#countSaved').textContent = S.saved.length ? String(S.saved.length) : '';
+}
+
+// ---------- Página do app ----------
+function openDetail(id, from) {
+  S.detailId = id;
+  S.detailFrom = from && from !== 'detail' ? from : S.detailFrom;
+  const a = S.catalog?.apps.find((x) => x.id === id);
+  go('detail', { from: S.detailFrom, title: a ? a.name : 'App' });
+}
+$('#detailBack').addEventListener('click', () => go(S.detailFrom || 'home'));
+
+const STEPS = [
+  { id: 'download', label: 'Baixando do GitHub' },
+  { id: 'hash', label: 'Conferindo a impressão digital (SHA-256)' },
+  { id: 'scan', label: 'Analisando com o Windows Defender' },
+  { id: 'install', label: 'Abrindo o instalador oficial' }
+];
+function progressHtml(p) {
+  if (!p) return '';
+  const idx = p.step === 'done' ? STEPS.length : STEPS.findIndex((s) => s.id === p.step);
+  return `<div class="install-steps">${STEPS.map((s, i) => {
+    const st = p.error && i === idx ? 'err' : i < idx ? 'done' : i === idx ? 'now' : '';
+    const extra = s.id === 'download' && i === idx && p.percent != null ? ` · ${p.percent}%` : '';
+    return `<div class="istep ${st}"><span class="istep-dot">${st === 'done' ? icon('check') : st === 'err' ? icon('alert') : ''}</span>${esc(s.label)}${extra}</div>`;
+  }).join('')}${p.step === 'download' && p.percent != null ? `<div class="meter"><span style="width:${p.percent}%"></span></div>` : ''}${p.error ? `<p class="install-error">${esc(p.error)}</p>` : ''}${p.step === 'done' ? '<p class="install-ok">Tudo certo. Siga os passos do instalador que abriu.</p>' : ''}</div>`;
+}
+
+function renderDetail() {
+  const a = S.catalog?.apps.find((x) => x.id === S.detailId);
+  const el = $('#detail');
+  if (!a) { el.innerHTML = emptyBox('App não encontrado.'); return; }
+  const p = S.progress[a.id];
+  const busy = p && !['done'].includes(p.step) && !p.error;
+  const saved = S.saved.includes(a.id);
+  const installed = isInstalled(a);
+  const vt = a.virustotal;
+  const vtText = vt?.checked && vt.known ? `${vt.malicious} de ${vt.malicious + vt.suspicious + vt.harmless + vt.undetected} antivírus acusaram` : 'Abrir relatório completo';
+  let mainBtn;
+  if (a.id === 'leve') mainBtn = `<button class="btn ghost" disabled>${icon('check')}Você já está usando</button>`;
+  else if (!a.latest) mainBtn = `<button class="btn ghost" disabled>Em breve</button>`;
+  else if (busy) mainBtn = `<button class="btn primary" disabled>Instalando…</button>`;
+  else mainBtn = `<button class="btn primary big" id="installBtn">${icon('download')}${installed ? 'Instalar de novo' : 'Instalar'}${a.latest.size ? ` · ${fmtBytes(a.latest.size)}` : ''}</button>`;
+
+  el.innerHTML = `
+    <div class="card detail-head">
+      ${appIcon(a, 'xl')}
+      <div class="detail-title">
+        <h1>${esc(a.name)}</h1>
+        <p class="muted">${esc(a.developer || '')}${a.category ? ` · ${esc(catName(a.category))}` : ''}${installed ? ' · <strong>Instalado</strong>' : ''}</p>
+        <div class="seal-row">${seals(a)}</div>
+      </div>
+      <div class="detail-actions">
+        ${mainBtn}
+        <div class="detail-sub-actions">
+          <button class="btn outline icon-only" id="saveBtn" title="${saved ? 'Remover dos salvos' : 'Salvar para depois'}">${icon(saved ? 'bookmarkFill' : 'bookmark')}</button>
+          <button class="btn outline" id="waveBtn" title="Salvar um atalho .wave deste app">${icon('link')}Atalho .wave</button>
+        </div>
+      </div>
+    </div>
+    ${p ? `<div class="card">${progressHtml(p)}</div>` : ''}
+    <div class="stat-strip card">
+      <div><span>Downloads</span><strong>${fmtCount(a.stats?.downloads)}</strong></div>
+      <div><span>Joinhas</span><strong>${icon('like')} ${fmtCount(a.stats?.likes)}</strong></div>
+      <div><span>Versão</span><strong>${esc(a.latest?.version || '—')}</strong></div>
+      <div><span>Tamanho</span><strong>${a.latest?.size ? fmtBytes(a.latest.size) : '—'}</strong></div>
+      <div><span>Licença</span><strong>${esc(a.repoInfo?.license || a.license || '—')}</strong></div>
+      <div><span>Estrelas</span><strong>${icon('star')} ${fmtCount(a.repoInfo?.stars)}</strong></div>
+    </div>
+    <div class="detail-cols">
+      <div class="card">
+        <div class="card-head"><h2>Sobre</h2></div>
+        <p class="detail-desc">${esc(a.longDescription || a.description)}</p>
+        ${(a.tags || []).length ? `<div class="tag-row">${a.tags.map((t) => `<span class="badge soft">${esc(t)}</span>`).join('')}</div>` : ''}
+        ${(a.screenshots || []).length ? `<div class="shots">${a.screenshots.map((s) => `<img src="${esc(s)}" alt="" referrerpolicy="no-referrer" />`).join('')}</div>` : ''}
+      </div>
+      <div class="card security">
+        <div class="card-head"><h2>${icon('shieldFill')} Segurança</h2></div>
+        <div class="sec-row"><span>Repositório</span>${a.repo ? `<button class="link" data-url="https://github.com/${esc(a.repo)}">github.com/${esc(a.repo)}</button>` : '<em>Não informado</em>'}</div>
+        <div class="sec-row"><span>Código</span><strong>${a.openSource ? 'Aberto: qualquer um pode ler' : 'Fechado: o código não é público'}</strong></div>
+        <div class="sec-row"><span>Aprovação</span><strong>${a.badges?.official ? 'App oficial do Leve' : a.badges?.verified ? 'Testado e aprovado na loja' : 'Da comunidade, ainda sem teste do dono da loja'}</strong></div>
+        <div class="sec-row"><span>VirusTotal</span>${vt?.link ? `<button class="link" data-url="${esc(vt.link)}">${esc(vtText)}</button>` : '<em>Sem relatório</em>'}</div>
+        <div class="sec-row"><span>Windows Defender</span><strong>Analisa o arquivo antes de instalar</strong></div>
+        <div class="sec-row"><span>Arquivo</span><strong>${esc(a.latest?.assetName || '—')}${a.latest?.published ? ` · ${fmtDate(a.latest.published)}` : ''}</strong></div>
+        <div class="sec-row hash"><span>Impressão digital</span><code title="O Leve confere se o arquivo baixado é idêntico a este">${esc(a.latest?.sha256 || '—')}</code></div>
+      </div>
+    </div>
+    <div class="card link-card">
+      ${a.repo ? `<button class="btn outline" data-url="https://github.com/${esc(a.repo)}">${icon('code')}Ver no GitHub</button>` : ''}
+      ${a.homepage && a.homepage !== `https://github.com/${a.repo}` ? `<button class="btn outline" data-url="${esc(a.homepage)}">${icon('link')}Site oficial</button>` : ''}
+      ${a.issueUrl ? `<button class="btn outline" data-url="${esc(a.issueUrl)}">${icon('like')}Dar joinha no GitHub</button>` : ''}
+      ${a.repo ? `<button class="btn ghost" data-url="https://github.com/${esc(a.repo)}/issues">${icon('bug')}Relatar problema</button>` : ''}
+    </div>`;
+  wireImages(el);
+  $$('[data-url]', el).forEach((b) => b.addEventListener('click', () => leve.openExternal(b.dataset.url)));
+  $('#saveBtn').addEventListener('click', async () => {
+    const r = await leve.store.toggleSaved(a.id);
+    if (r.ok) { S.saved = r.data; toast(S.saved.includes(a.id) ? `${a.name} foi salvo` : `${a.name} saiu dos salvos`); renderDetail(); renderSaved(); }
+  });
+  $('#waveBtn').addEventListener('click', async () => {
+    const r = await leve.store.saveWave(a.id);
+    if (!r.ok) toast(r.error, 'err'); else if (!r.data.canceled) toast('Atalho .wave salvo');
+  });
+  const ib = $('#installBtn');
+  if (ib) ib.addEventListener('click', async () => {
+    const ok = await confirmSheet({ title: `Instalar ${a.name}?`, text: 'O Leve baixa do GitHub, confere se o arquivo é idêntico ao aprovado, passa o Windows Defender e depois abre o instalador oficial.', ok: 'Instalar', img: a.icon || a.iconFallback || 'logo.png' });
+    if (!ok) return;
+    S.progress[a.id] = { step: 'download', percent: 0 };
+    renderDetail();
+    const r = await leve.store.install(a.id);
+    if (!r.ok) { S.progress[a.id] = { ...(S.progress[a.id] || {}), error: r.error }; toast(r.error, 'err'); }
+    else toast(`Instalador do ${a.name} aberto`);
+    if (current === 'detail' && S.detailId === a.id) renderDetail();
+    refreshInstalled();
+  });
+}
+leve.store.onProgress((p) => {
+  S.progress[p.id] = { ...p };
+  if (current === 'detail' && S.detailId === p.id) {
+    const box = $('.install-steps');
+    if (box) box.outerHTML = progressHtml(S.progress[p.id]); else renderDetail();
+  }
+});
+
+// ---------- Enviar ----------
+$('#submitBtn').addEventListener('click', () => leve.openExternal(SUBMIT_URL));
+
+// ---------- Avisos ----------
+function renderNotices() {
+  const unread = S.notices.filter((n) => n.unread);
+  $('#bellDot').classList.toggle('hidden', !unread.length);
+  if (current !== 'notices') return;
+  $('#noticeList').innerHTML = S.notices.length ? S.notices.map((n) => `
+    <div class="card notice${n.unread ? ' unread' : ''}">
+      <div class="notice-icon">${icon('bell')}</div>
+      <div class="notice-main"><div class="notice-top"><strong>${esc(n.title)}</strong><span class="muted">${fmtDate(n.date)}</span></div><p>${esc(n.text)}</p>
+      ${n.link ? `<button class="btn outline" data-url="${esc(n.link)}">${icon('link')}Saiba mais</button>` : ''}</div>
+    </div>`).join('') : emptyBox('Nenhum aviso por enquanto.');
+  $$('#noticeList [data-url]').forEach((b) => b.addEventListener('click', () => leve.openExternal(b.dataset.url)));
+  if (unread.length) { leve.notices.read(unread.map((n) => n.id)); setTimeout(() => { S.notices.forEach((n) => (n.unread = false)); $('#bellDot').classList.add('hidden'); }, 1500); }
+}
+$('#bellBtn').addEventListener('click', () => go('notices'));
+leve.notices.on((items) => { S.notices = items; renderNotices(); });
+
+// ---------- Configurações ----------
+async function renderSettings() {
+  $('#setNotify').checked = !!S.prefs.notify;
+  $('#setTray').checked = !!S.prefs.tray;
+  const r = await leve.settings.get();
+  if (r.ok) $('#setAutostart').checked = r.data.autostart;
+}
+async function savePref(patch, msg) {
+  const r = await leve.store.setPrefs(patch);
+  if (r.ok) { S.prefs = r.data; if (msg) toast(msg); } else toast(r.error, 'err');
+}
+$('#setNotify').addEventListener('change', (e) => savePref({ notify: e.target.checked }, e.target.checked ? 'Notificações ligadas' : 'Notificações desligadas'));
+$('#setTray').addEventListener('change', (e) => savePref({ tray: e.target.checked }, e.target.checked ? 'O Leve vai continuar perto do relógio ao fechar' : 'Fechar a janela agora encerra o Leve'));
+$('#setAutostart').addEventListener('change', async (e) => {
+  const want = e.target.checked;
+  e.target.parentElement.classList.add('busy');
+  const r = await leve.settings.autostart(want);
+  e.target.parentElement.classList.remove('busy');
+  if (r.ok) { e.target.checked = r.data; toast(r.data ? 'O Leve vai abrir com o Windows' : 'O Leve não abre mais com o Windows'); } else { e.target.checked = !want; toast(r.error, 'err'); }
+});
+$('#settingsInterests').addEventListener('click', () => openOnboarding(1));
+$('#editInterests').addEventListener('click', () => openOnboarding(1));
+
+// ---------- Primeira abertura ----------
+let obStep = 0;
+let obOnlyInterests = false;
+function openOnboarding(start = 0) {
+  obOnlyInterests = start === 1;
+  const chosen = new Set(S.prefs.interests || []);
+  $('#interestGrid').innerHTML = INTERESTS.map((x) => `<button class="interest${chosen.has(x.id) ? ' on' : ''}" data-id="${x.id}">${icon(x.icon)}<span>${esc(x.name)}</span></button>`).join('');
+  $$('#interestGrid .interest').forEach((b) => b.addEventListener('click', () => b.classList.toggle('on')));
+  showObStep(start);
+  $('#onboard').classList.remove('hidden');
+}
+function showObStep(n) {
+  obStep = n;
+  $$('.onboard-step').forEach((s) => s.classList.toggle('hidden', Number(s.dataset.step) !== n));
+  $$('.onboard-dots span').forEach((d, i) => d.classList.toggle('on', i === n));
+  $('#obNext').textContent = n === 0 ? 'Começar' : (obOnlyInterests || n === 2) ? 'Concluir' : 'Continuar';
+}
+$('#obNext').addEventListener('click', async () => {
+  const interests = $$('#interestGrid .interest.on').map((b) => b.dataset.id);
+  if (obStep === 1 && obOnlyInterests) {
+    await savePref({ interests }, 'Interesses salvos');
+    $('#onboard').classList.add('hidden');
+    renderHome();
+    return;
+  }
+  if (obStep < 2) { showObStep(obStep + 1); return; }
+  $('#onboard').classList.add('hidden');
+  await savePref({ interests, notify: $('#obNotify').checked, tray: $('#obTray').checked, onboarded: true });
+  if ($('#obAutostart').checked) {
+    const r = await leve.settings.autostart(true);
+    if (!r.ok) toast(r.error, 'err');
+  }
+  toast('Tudo pronto!');
+  renderHome();
+});
+
+// ---------- Dados ----------
+async function loadCatalog(force, mode) {
+  if (S.catalog && !force) return;
+  const r = await leve.store.catalog(mode);
+  if (r.ok) S.catalog = r.data; else toast('Não consegui carregar a loja.', 'err');
+}
+// Atualiza a lista pelo GitHub em segundo plano e redesenha a tela atual.
+async function refreshCatalogOnline() {
+  const r = await leve.store.catalog('online');
+  if (!r.ok) return;
+  S.catalog = r.data;
+  if (pageHooks[current] && ['home', 'explore', 'saved', 'detail'].includes(current)) {
+    if (current === 'home' && $('#homeSearch').value) runSearch($('#homeSearch').value);
+    else ({ home: renderHome, explore: renderExplore, saved: renderSaved, detail: renderDetail })[current]();
+  }
+}
+async function refreshInstalled() {
+  const r = await leve.store.installed();
+  if (r.ok) { S.installed = r.data; if (current === 'home') renderHome(); if (current === 'explore') renderExplore(); }
+}
+
+pageHooks.home = async (force) => { await loadCatalog(force); renderHome(); };
+pageHooks.explore = async (force) => { await loadCatalog(force); renderExplore(); };
+pageHooks.saved = async () => { await loadCatalog(); renderSaved(); };
+pageHooks.detail = async () => { await loadCatalog(); renderDetail(); };
+pageHooks.notices = async () => { const r = await leve.notices.list(); if (r.ok) S.notices = r.data; renderNotices(); };
+pageHooks.settings = async () => { renderSettings(); };
+pageHooks.submit = async () => {};
+
+leve.store.onOpenApp((id) => { $('#splash').classList.add('gone'); openDetail(id, 'home'); });
+leve.onOpenPage((page) => go(page));
+
+// Chamado pelo app.js quando a janela termina de abrir.
+window.startStore = async () => {
+  const started = Date.now();
+  const text = $('#splashText');
+  text.textContent = 'Buscando apps…';
+  const [prefs, saved] = await Promise.all([leve.store.prefs(), leve.store.saved()]);
+  S.prefs = prefs.ok ? prefs.data : {};
+  S.saved = saved.ok ? saved.data : [];
+  await loadCatalog(false, 'fast');
+  text.textContent = 'Quase lá…';
+  refreshInstalled();
+  refreshCatalogOnline();
+  leve.notices.list().then((r) => { if (r.ok) { S.notices = r.data; renderNotices(); } });
+  // Tempo mínimo da animação, para não piscar.
+  await new Promise((r) => setTimeout(r, Math.max(0, 1400 - (Date.now() - started))));
+  if (current === 'home') go('home');
+  $('#countSaved').textContent = S.saved.length ? String(S.saved.length) : '';
+  $('#splash').classList.add('gone');
+  if (!S.prefs.onboarded) setTimeout(() => openOnboarding(0), 450);
+};

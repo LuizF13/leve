@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; font-src 'self'; script-src 'self'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: https:; style-src 'self' 'unsafe-inline'; font-src 'self'; script-src 'self'" />
   <title>Leve</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
@@ -21,21 +21,31 @@
         <img src="logo.png" alt="" />
         <div>
           <strong>Leve</strong>
-          <small>Otimizador</small>
+          <small>Launcher</small>
         </div>
       </div>
 
-      <p class="nav-label">Menu</p>
-      <nav>
-        <button class="nav active" data-page="overview"><i data-icon="overview"></i>Visão geral</button>
-        <button class="nav" data-page="apps"><i data-icon="apps"></i>Aplicativos abertos<span class="nav-count" id="countApps"></span></button>
-        <button class="nav" data-page="startup"><i data-icon="startup"></i>Inicialização<span class="nav-count" id="countStartup"></span></button>
-        <button class="nav" data-page="uninstall"><i data-icon="uninstall"></i>Desinstalar</button>
-      </nav>
-      <p class="nav-label">Geral</p>
-      <nav>
-        <button class="nav" data-page="about"><i data-icon="about"></i>Sobre e atualizações</button>
-      </nav>
+      <div class="side-scroll">
+        <p class="nav-label">Loja</p>
+        <nav>
+          <button class="nav active" data-page="home"><i data-icon="home"></i>Início</button>
+          <button class="nav" data-page="explore"><i data-icon="explore"></i>Explorar</button>
+          <button class="nav" data-page="saved"><i data-icon="bookmark"></i>Salvos<span class="nav-count" id="countSaved"></span></button>
+          <button class="nav" data-page="submit"><i data-icon="upload"></i>Enviar app</button>
+        </nav>
+        <p class="nav-label">Leve · Otimização</p>
+        <nav>
+          <button class="nav" data-page="overview"><i data-icon="overview"></i>Visão geral</button>
+          <button class="nav" data-page="apps"><i data-icon="apps"></i>Aplicativos abertos<span class="nav-count" id="countApps"></span></button>
+          <button class="nav" data-page="startup"><i data-icon="startup"></i>Inicialização<span class="nav-count" id="countStartup"></span></button>
+          <button class="nav" data-page="uninstall"><i data-icon="uninstall"></i>Desinstalar</button>
+        </nav>
+        <p class="nav-label">Geral</p>
+        <nav>
+          <button class="nav" data-page="settings"><i data-icon="settings"></i>Configurações</button>
+          <button class="nav" data-page="about"><i data-icon="about"></i>Sobre e atualizações</button>
+        </nav>
+      </div>
 
       <div class="sidebar-bottom">
         <div class="update-card hidden" id="updateCard">
@@ -58,13 +68,106 @@
       <header class="topbar drag">
         <div class="crumbs"><span>Leve</span><i data-icon="chevron"></i><strong id="pageTitle">Visão geral</strong></div>
         <div class="top-actions no-drag">
+          <button class="btn outline icon-only bell" id="bellBtn" title="Avisos"><i data-icon="bell"></i><span class="bell-dot hidden" id="bellDot"></span></button>
           <label class="search hidden" id="searchBox"><i data-icon="search"></i><input id="search" placeholder="Buscar…" spellcheck="false" /><kbd>Ctrl F</kbd></label>
           <button class="btn outline icon-only" id="refresh" title="Atualizar lista"><i data-icon="refresh"></i></button>
         </div>
       </header>
 
       <div class="scroller" id="scroller">
-        <section class="page active" id="page-overview">
+        <!-- ========== LOJA ========== -->
+        <section class="page active" id="page-home">
+          <div class="hero">
+            <h1 id="greeting">Boa noite</h1>
+            <p>Apps verificados para deixar o Windows do seu jeito.</p>
+            <label class="hero-search">
+              <i data-icon="search"></i>
+              <input id="homeSearch" placeholder="Buscar apps, categorias ou funções do Leve…" spellcheck="false" autocomplete="off" />
+              <kbd>Ctrl K</kbd>
+            </label>
+            <div class="chips" id="homeChips"></div>
+          </div>
+          <div id="searchResults" class="hidden"></div>
+          <div id="homeSections">
+            <div class="section-head"><h2>Recomendados para você</h2><button class="btn ghost" id="editInterests">Mudar interesses</button></div>
+            <div class="app-grid" id="recommended"></div>
+            <div class="section-head"><h2>Oficiais do Leve</h2></div>
+            <div class="app-grid" id="officialApps"></div>
+            <div class="section-head"><h2>Mais baixados</h2></div>
+            <div class="app-list card" id="popularApps"></div>
+          </div>
+        </section>
+
+        <section class="page" id="page-explore">
+          <div class="page-head"><h1>Explorar</h1><p>Todos os apps da loja, por categoria.</p></div>
+          <div class="cat-grid" id="catGrid"></div>
+          <div class="section-head"><h2 id="exploreTitle">Todos os apps</h2><span class="badge soft" id="exploreCount"></span></div>
+          <div class="app-grid" id="exploreList"></div>
+        </section>
+
+        <section class="page" id="page-saved">
+          <div class="page-head"><h1>Salvos</h1><p>Apps que você guardou para baixar depois.</p></div>
+          <div class="app-grid" id="savedList"></div>
+        </section>
+
+        <section class="page" id="page-detail">
+          <button class="btn ghost back" id="detailBack"><i data-icon="back"></i>Voltar</button>
+          <div id="detail"></div>
+        </section>
+
+        <section class="page" id="page-submit">
+          <div class="page-head"><h1>Enviar app</h1><p>É desenvolvedor? Mande seu app para a loja do Leve.</p></div>
+          <div class="card submit-hero">
+            <div>
+              <h2>Como funciona</h2>
+              <ol class="steps">
+                <li><strong>Preencha o formulário no GitHub</strong> com nome, logo, prints, descrição e o link do repositório.</li>
+                <li><strong>O robô confere sozinho:</strong> se o repositório é seu (não dá para enviar app de outra pessoa), se a conta é de verdade, se existe instalador publicado e o antivírus.</li>
+                <li><strong>O dono da loja testa e aprova.</strong> Aprovado, o app aparece no Leve para todo mundo, com selo de verificado.</li>
+              </ol>
+            </div>
+            <button class="btn primary" id="submitBtn"><i data-icon="upload"></i>Enviar meu app pelo GitHub</button>
+          </div>
+          <div class="card">
+            <div class="card-head"><h2>Selos da loja</h2></div>
+            <div class="seal-list">
+              <div><span class="seal official"><i data-icon="verified"></i>Oficial</span><p>Feito pelo criador do Leve.</p></div>
+              <div><span class="seal verified"><i data-icon="verified"></i>Verificado</span><p>Testado e aprovado pelo dono da loja; repositório confirmado do desenvolvedor.</p></div>
+              <div><span class="seal open"><i data-icon="code"></i>Código aberto</span><p>Qualquer pessoa pode ler o código no GitHub.</p></div>
+              <div><span class="seal closed"><i data-icon="lock"></i>Código fechado</span><p>O código não é público; a loja confere o instalador e o antivírus.</p></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="page" id="page-notices">
+          <div class="page-head"><h1>Avisos</h1><p>Novidades, atualizações e recados do Leve.</p></div>
+          <div class="notice-list" id="noticeList"></div>
+        </section>
+
+        <section class="page" id="page-settings">
+          <div class="page-head"><h1>Configurações</h1><p>Do seu jeito.</p></div>
+          <div class="card setting-list">
+            <div class="setting">
+              <div><strong>Notificações</strong><p>Avisos de atualização e novidades aparecem como notificação do Windows.</p></div>
+              <label class="switch"><input type="checkbox" id="setNotify" /><span class="track"></span></label>
+            </div>
+            <div class="setting">
+              <div><strong>Continuar em segundo plano</strong><p>Ao fechar a janela, o Leve fica perto do relógio para continuar avisando você.</p></div>
+              <label class="switch"><input type="checkbox" id="setTray" /><span class="track"></span></label>
+            </div>
+            <div class="setting">
+              <div><strong>Abrir junto com o Windows</strong><p>O Leve abre minimizado quando você liga o PC. Vem desligado.</p></div>
+              <label class="switch"><input type="checkbox" id="setAutostart" /><span class="track"></span></label>
+            </div>
+            <div class="setting">
+              <div><strong>Seus interesses</strong><p>Usados para recomendar apps no Início.</p></div>
+              <button class="btn outline" id="settingsInterests">Escolher</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========== LEVE · OTIMIZAÇÃO ========== -->
+        <section class="page" id="page-overview">
           <div class="page-head">
             <h1>Visão geral</h1>
             <p>Como o seu computador está agora.</p>
@@ -158,11 +261,61 @@
               <li><i data-icon="uninstall"></i>Abre o desinstalador oficial dos programas</li>
               <li><i data-icon="shield"></i>Nunca mexe em arquivos, serviços ou processos do sistema</li>
             </ul>
-            <p class="muted credits">Ícones: coleção Solar (480 Design), licença CC BY 4.0, via icones.js.org · Fonte: Geist, licença SIL OFL.</p>
+          </div>
+          <div class="card">
+            <div class="card-head"><h2>Licenças</h2><span class="badge soft">Código aberto · MIT</span></div>
+            <p class="muted lic-intro">O Leve é feito com estas peças de código aberto. Obrigado a quem as criou.</p>
+            <div class="lic-list">
+              <div><strong>Leve</strong><span>MIT · github.com/LuizF13/leve</span></div>
+              <div><strong>Electron</strong><span>MIT · OpenJS Foundation</span></div>
+              <div><strong>Chromium</strong><span>BSD-3-Clause · The Chromium Authors</span></div>
+              <div><strong>Node.js</strong><span>MIT · OpenJS Foundation</span></div>
+              <div><strong>electron-updater / electron-builder</strong><span>MIT · electron-userland</span></div>
+              <div><strong>Fonte Geist</strong><span>SIL Open Font License 1.1 · Vercel</span></div>
+              <div><strong>Ícones Solar</strong><span>CC BY 4.0 · 480 Design, via icones.js.org (Iconify)</span></div>
+              <div><strong>Apps da loja</strong><span>Cada app tem a própria licença, mostrada na página dele</span></div>
+            </div>
           </div>
         </section>
       </div>
     </main>
+  </div>
+
+  <!-- Tela de carregamento -->
+  <div class="splash" id="splash">
+    <div class="splash-logo"><img src="logo.png" alt="" /><span class="splash-ring"></span></div>
+    <strong>Leve</strong>
+    <div class="splash-bar"><span></span></div>
+    <small id="splashText">Carregando…</small>
+  </div>
+
+  <!-- Primeira abertura -->
+  <div class="sheet-backdrop hidden" id="onboard">
+    <div class="onboard">
+      <div class="onboard-step" data-step="0">
+        <img src="logo.png" alt="" class="onboard-logo" />
+        <h2>Bem-vindo ao Leve</h2>
+        <p>Apps verificados e ferramentas de otimização num lugar só. Vamos deixar tudo do seu jeito em 2 passos.</p>
+      </div>
+      <div class="onboard-step hidden" data-step="1">
+        <h2>O que você curte?</h2>
+        <p>Escolha quantos quiser. Usamos para recomendar apps.</p>
+        <div class="interest-grid" id="interestGrid"></div>
+      </div>
+      <div class="onboard-step hidden" data-step="2">
+        <h2>Permissões</h2>
+        <p>Tudo pode ser mudado depois em Configurações.</p>
+        <div class="setting-list compact">
+          <div class="setting"><div><strong>Notificações</strong><p>Avisos de atualização e novidades.</p></div><label class="switch"><input type="checkbox" id="obNotify" checked /><span class="track"></span></label></div>
+          <div class="setting"><div><strong>Continuar em segundo plano</strong><p>Para receber avisos com a janela fechada.</p></div><label class="switch"><input type="checkbox" id="obTray" checked /><span class="track"></span></label></div>
+          <div class="setting"><div><strong>Abrir junto com o Windows</strong><p>Abre minimizado ao ligar o PC.</p></div><label class="switch"><input type="checkbox" id="obAutostart" /><span class="track"></span></label></div>
+        </div>
+      </div>
+      <div class="onboard-foot">
+        <div class="onboard-dots"><span class="on"></span><span></span><span></span></div>
+        <button class="btn primary" id="obNext">Começar</button>
+      </div>
+    </div>
   </div>
 
   <div class="sheet-backdrop hidden" id="sheet">
@@ -181,5 +334,6 @@
 
   <script src="icons.js"></script>
   <script src="app.js"></script>
+  <script src="store.js"></script>
 </body>
 </html>

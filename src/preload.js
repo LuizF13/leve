@@ -13,6 +13,22 @@ contextBridge.exposeInMainWorld('leve', {
     remove: (item) => invoke('startup:remove', item)
   },
   relaunchAdmin: () => invoke('app:relaunchAdmin'),
+  store: {
+    catalog: (mode) => invoke('store:catalog', mode),
+    prefs: () => invoke('store:prefs'),
+    setPrefs: (p) => invoke('store:setPrefs', p),
+    saved: () => invoke('store:saved'),
+    toggleSaved: (id) => invoke('store:toggleSaved', id),
+    installed: () => invoke('store:installed'),
+    install: (id) => invoke('store:install', id),
+    saveWave: (id) => invoke('store:saveWave', id),
+    onProgress: (fn) => on('store:progress', fn),
+    onOpenApp: (fn) => on('open-app', fn)
+  },
+  openExternal: (url) => invoke('open:external', url),
+  notices: { list: () => invoke('notices:list'), read: (ids) => invoke('notices:read', ids), on: (fn) => on('notices', fn) },
+  onOpenPage: (fn) => on('open-page', fn),
+  settings: { get: () => invoke('settings:get'), autostart: (en) => invoke('settings:autostart', en) },
   programs: { list: () => invoke('programs:list'), uninstall: (id) => invoke('programs:uninstall', id) },
   icon: (file) => invoke('icon', file),
   info: () => invoke('app:info'),

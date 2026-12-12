@@ -1,0 +1,93 @@
+name: Enviar app para a loja do Leve
+description: Desenvolvedores enviam o próprio app. O robô confere se o repositório é seu e o antivírus antes da análise.
+title: "[Envio] "
+labels: ["envio"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Obrigado por enviar seu app! Regras:
+        - O **repositório do GitHub precisa ser seu** (da sua conta ou de uma organização da qual você é membro público). Envios de repositórios de outras pessoas são recusados automaticamente.
+        - O repositório precisa ter um **Release** com o instalador (`.exe`, `.msi` ou `.msixbundle`).
+        - O instalador passa por verificação de antivírus antes de ir para a loja.
+  - type: input
+    id: nome
+    attributes:
+      label: Nome do app
+      placeholder: Ex.: Minha Ilha
+    validations:
+      required: true
+  - type: input
+    id: repo
+    attributes:
+      label: Repositório no GitHub
+      description: Link do repositório onde ficam o código e os Releases.
+      placeholder: https://github.com/seu-usuario/seu-app
+    validations:
+      required: true
+  - type: dropdown
+    id: categoria
+    attributes:
+      label: Categoria
+      options:
+        - Ilha dinâmica
+        - Barra de tarefas
+        - Papéis de parede
+        - Personalização
+        - Otimização
+        - Produtividade
+        - Áudio e música
+    validations:
+      required: true
+  - type: input
+    id: resumo
+    attributes:
+      label: Resumo (uma frase)
+      placeholder: O que o app faz, em poucas palavras.
+    validations:
+      required: true
+  - type: textarea
+    id: descricao
+    attributes:
+      label: Descrição completa
+    validations:
+      required: true
+  - type: input
+    id: icone
+    attributes:
+      label: Link do ícone (PNG quadrado, 256×256 ou maior)
+      placeholder: https://raw.githubusercontent.com/seu-usuario/seu-app/main/icon.png
+    validations:
+      required: true
+  - type: textarea
+    id: prints
+    attributes:
+      label: Links de prints da tela (um por linha, até 5)
+  - type: input
+    id: arquivo
+    attributes:
+      label: Nome do instalador no Release (pode usar * como coringa)
+      placeholder: MeuApp-Setup-*.exe
+    validations:
+      required: true
+  - type: dropdown
+    id: codigo
+    attributes:
+      label: O código é aberto?
+      options:
+        - Sim, código aberto
+        - Não, código fechado
+    validations:
+      required: true
+  - type: input
+    id: tags
+    attributes:
+      label: Palavras-chave (separadas por vírgula)
+      placeholder: barra de tarefas, transparente, personalização
+  - type: checkboxes
+    id: termos
+    attributes:
+      label: Confirmação
+      options:
+        - label: Sou o autor deste app ou mantenedor oficial do repositório, e o instalador não contém vírus, mineradores, propaganda escondida ou coleta de dados sem aviso.
+          required: true

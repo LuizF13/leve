@@ -71,17 +71,24 @@ window.addEventListener('blur', () => document.body.classList.add('blurred'));
 window.addEventListener('focus', () => document.body.classList.remove('blurred'));
 
 // ---------- Navegação ----------
-const TITLES = { overview: 'Visão geral', apps: 'Aplicativos abertos', startup: 'Inicialização', uninstall: 'Desinstalar', about: 'Sobre e atualizações' };
+const TITLES = {
+  home: 'Início', explore: 'Explorar', saved: 'Salvos', detail: 'App', submit: 'Enviar app', notices: 'Avisos', settings: 'Configurações',
+  overview: 'Visão geral', apps: 'Aplicativos abertos', startup: 'Inicialização', uninstall: 'Desinstalar', about: 'Sobre e atualizações'
+};
 const SEARCHABLE = new Set(['apps', 'startup', 'uninstall']);
-let current = 'overview';
+const NO_REFRESH = new Set(['about', 'detail', 'submit', 'settings', 'notices', 'saved']);
+let current = 'home';
+// As telas da loja (renderer/store.js) se registram aqui.
+const pageHooks = {};
 
-function go(page) {
+function go(page, opts = {}) {
   current = page;
-  $$('.nav').forEach((n) => n.classList.toggle('active', n.dataset.page === page));
+  const navPage = page === 'detail' ? opts.from || null : page;
+  $$('.nav').forEach((n) => n.classList.toggle('active', n.dataset.page === navPage));
   $$('.page').forEach((p) => p.classList.toggle('active', p.id === `page-${page}`));
-  $('#pageTitle').textContent = TITLES[page];
+  $('#pageTitle').textContent = opts.title || TITLES[page];
   $('#searchBox').classList.toggle('hidden', !SEARCHABLE.has(page));
-  $('#refresh').classList.toggle('hidden', page === 'about');
+  $('#refresh').classList.toggle('hidden', NO_REFRESH.has(page));
   $('#search').value = '';
   $('#scroller').scrollTop = 0;
   load(page);
@@ -105,6 +112,8 @@ const loaders = {
 const api = { apps: () => leve.apps.list(), startup: () => leve.startup.list(), programs: () => leve.programs.list() };
 
 async function load(page, force) {
+  if (pageHooks[page]) { $('#refresh').classList.add('spin'); try { await pageHooks[page](force); } finally { $('#refresh').classList.remove('spin'); } return; }
+  if (!loaders[page]) return;
   const key = page === 'uninstall' ? 'programs' : page;
   if (!force && state[key]) { render(page); }
   $('#refresh').classList.add('spin');
@@ -374,5 +383,8 @@ $('#adminBtn').addEventListener('click', async () => {
     $('#adminOn').classList.toggle('hidden', !info.data.admin);
     $('#adminOff').classList.toggle('hidden', !!info.data.admin);
   }
-  go('overview');
+  // A loja (store.js) abre a primeira tela depois de carregar o catálogo.
+  // Espera todos os scripts da página carregarem antes de começar.
+  const begin = () => (window.startStore ? window.startStore() : go('home'));
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', begin, { once: true }); else begin();
 })();

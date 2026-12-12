@@ -1,0 +1,428 @@
+{
+  "version": 1,
+  "updated": "2026-12-12T18:39:55.384Z",
+  "categories": [
+    {
+      "id": "ilha",
+      "name": "Ilha dinâmica",
+      "icon": "island"
+    },
+    {
+      "id": "barra",
+      "name": "Barra de tarefas",
+      "icon": "taskbar"
+    },
+    {
+      "id": "wallpapers",
+      "name": "Papéis de parede",
+      "icon": "wallpaper"
+    },
+    {
+      "id": "personalizacao",
+      "name": "Personalização",
+      "icon": "palette"
+    },
+    {
+      "id": "otimizacao",
+      "name": "Otimização",
+      "icon": "bolt"
+    },
+    {
+      "id": "produtividade",
+      "name": "Produtividade",
+      "icon": "apps"
+    },
+    {
+      "id": "audio",
+      "name": "Áudio e música",
+      "icon": "music"
+    }
+  ],
+  "apps": [
+    {
+      "id": "leve",
+      "name": "Leve",
+      "developer": "LuizF13",
+      "repo": "LuizF13/leve",
+      "homepage": "https://github.com/LuizF13/leve",
+      "description": "Feche apps, controle a inicialização e desinstale programas.",
+      "longDescription": "O próprio Leve: otimizador com visual limpo que fecha aplicativos pesados, liga e desliga o que abre junto com o Windows e abre o desinstalador oficial dos programas. Arquivos e processos do sistema ficam protegidos.",
+      "category": "otimizacao",
+      "tags": [
+        "otimização",
+        "inicialização",
+        "desempenho",
+        "jogos"
+      ],
+      "icon": "https://raw.githubusercontent.com/LuizF13/leve/main/build/icon.png",
+      "screenshots": [],
+      "openSource": true,
+      "license": "MIT",
+      "badges": {
+        "official": true,
+        "verified": true
+      },
+      "assetPattern": "^Leve-Setup-.*\\.exe$",
+      "detect": "^Leve( |$)",
+      "issue": null,
+      "repoInfo": {
+        "stars": 0,
+        "license": null,
+        "owner": "LuizF13",
+        "ownerType": "User",
+        "archived": false,
+        "pushed": "2026-12-11T22:28:31Z"
+      },
+      "stats": {
+        "downloads": 5
+      },
+      "latest": {
+        "version": "1.0.2",
+        "published": "2026-12-11T22:29:08Z",
+        "assetName": "Leve-Setup-1.0.2.exe",
+        "url": "https://github.com/LuizF13/leve/releases/download/v1.0.2/Leve-Setup-1.0.2.exe",
+        "size": 121770005,
+        "sha256": "7b71b6694cc3597f14392e0fc7fc6fa422397b8ce8924dde4673f411c48a4dc4"
+      },
+      "virustotal": {
+        "link": "https://www.virustotal.com/gui/file/7b71b6694cc3597f14392e0fc7fc6fa422397b8ce8924dde4673f411c48a4dc4",
+        "checked": false
+      }
+    },
+    {
+      "id": "ilha",
+      "name": "Ilha",
+      "developer": "LuizF13",
+      "repo": "LuizF13/ilha",
+      "homepage": "https://github.com/LuizF13/ilha",
+      "description": "Ilha dinâmica estilo iPhone para o Windows, com música, timer e arquivos.",
+      "longDescription": "Uma pílula no topo da tela que mostra a música tocando (Spotify, YouTube e outros players) com capa e controles, cronômetro, timer e uma prateleira para arrastar arquivos. Feita com a mesma cara do Leve.",
+      "category": "ilha",
+      "tags": [
+        "ilha dinâmica",
+        "spotify",
+        "música",
+        "timer",
+        "personalização"
+      ],
+      "icon": "",
+      "screenshots": [],
+      "openSource": true,
+      "license": "MIT",
+      "badges": {
+        "official": true,
+        "verified": true
+      },
+      "assetPattern": "^Ilha-Setup-.*\\.exe$",
+      "detect": "^Ilha( |$)",
+      "issue": null,
+      "latest": null,
+      "unavailable": "Repositório não encontrado"
+    },
+    {
+      "id": "windhawk",
+      "name": "Windhawk",
+      "developer": "Ramen Software",
+      "repo": "ramensoftware/windhawk",
+      "homepage": "https://windhawk.net",
+      "description": "Mods para personalizar a barra de tarefas, o menu Iniciar e outras partes do Windows.",
+      "longDescription": "Loja de mods de código aberto para o Windows: mude a barra de tarefas, o relógio, o menu Iniciar e o Explorador com um clique. Cada mod mostra o código-fonte antes de instalar.",
+      "category": "barra",
+      "tags": [
+        "barra de tarefas",
+        "menu iniciar",
+        "mods",
+        "personalização"
+      ],
+      "icon": "",
+      "screenshots": [],
+      "openSource": true,
+      "license": "GPL-3.0",
+      "badges": {
+        "official": false,
+        "verified": false
+      },
+      "assetPattern": "windhawk_setup.*\\.exe$",
+      "detect": "^Windhawk",
+      "issue": null,
+      "repoInfo": {
+        "stars": 10478,
+        "license": "GPL-3.0",
+        "owner": "ramensoftware",
+        "ownerType": "Organization",
+        "archived": false,
+        "pushed": "2026-12-03T16:12:38Z"
+      },
+      "iconFallback": "https://github.com/ramensoftware.png?size=128",
+      "stats": {
+        "downloads": 8463404
+      },
+      "latest": {
+        "version": "1.7.3",
+        "published": "2025-12-08T20:30:33Z",
+        "assetName": "windhawk_setup.exe",
+        "url": "https://github.com/ramensoftware/windhawk/releases/download/v1.7.3/windhawk_setup.exe",
+        "size": 11570480,
+        "sha256": "5116cc1703384aac88b8d7a3b57f172aea5da32b6df7355fb2f8247d23813c8f"
+      },
+      "virustotal": {
+        "link": "https://www.virustotal.com/gui/file/5116cc1703384aac88b8d7a3b57f172aea5da32b6df7355fb2f8247d23813c8f",
+        "checked": false
+      }
+    },
+    {
+      "id": "lively",
+      "name": "Lively Wallpaper",
+      "developer": "rocksdanister",
+      "repo": "rocksdanister/lively",
+      "homepage": "https://www.rocksdanister.com/lively/",
+      "description": "Papéis de parede animados: vídeos, GIFs e páginas da web na área de trabalho.",
+      "longDescription": "Transforma vídeos, GIFs, sites e shaders em papel de parede animado. Pausa sozinho quando você está jogando ou com um app em tela cheia, para não pesar.",
+      "category": "wallpapers",
+      "tags": [
+        "wallpaper",
+        "papel de parede",
+        "animado",
+        "personalização"
+      ],
+      "icon": "",
+      "screenshots": [],
+      "openSource": true,
+      "license": "GPL-3.0",
+      "badges": {
+        "official": false,
+        "verified": false
+      },
+      "assetPattern": "lively_setup.*\\.exe$",
+      "detect": "^Lively Wallpaper",
+      "issue": null,
+      "repoInfo": {
+        "stars": 20438,
+        "license": "GPL-3.0",
+        "owner": "lively-community",
+        "ownerType": "Organization",
+        "archived": false,
+        "pushed": "2026-12-02T10:32:33Z"
+      },
+      "iconFallback": "https://github.com/lively-community.png?size=128",
+      "stats": {
+        "downloads": 18276379
+      },
+      "latest": {
+        "version": "2.2.1.0",
+        "published": "2025-09-18T18:01:15Z",
+        "assetName": "lively_setup_x86_full_v2210.exe",
+        "url": "https://github.com/lively-community/lively/releases/download/v2.2.1.0/lively_setup_x86_full_v2210.exe",
+        "size": 218063717,
+        "sha256": "98f4e96bb8e2c416384eeaf48016eadaea9dce8263b8d212052775ebcf2d7e34"
+      },
+      "virustotal": {
+        "link": "https://www.virustotal.com/gui/file/98f4e96bb8e2c416384eeaf48016eadaea9dce8263b8d212052775ebcf2d7e34",
+        "checked": false
+      }
+    },
+    {
+      "id": "translucenttb",
+      "name": "TranslucentTB",
+      "developer": "TranslucentTB",
+      "repo": "TranslucentTB/TranslucentTB",
+      "homepage": "https://github.com/TranslucentTB/TranslucentTB",
+      "description": "Deixa a barra de tarefas transparente ou com efeito de vidro.",
+      "longDescription": "App leve que deixa a barra de tarefas do Windows transparente, borrada ou com efeito acrílico, com regras diferentes para área de trabalho, janela maximizada e menu Iniciar.",
+      "category": "barra",
+      "tags": [
+        "barra de tarefas",
+        "transparente",
+        "personalização"
+      ],
+      "icon": "",
+      "screenshots": [],
+      "openSource": true,
+      "license": "GPL-3.0",
+      "badges": {
+        "official": false,
+        "verified": false
+      },
+      "assetPattern": "\\.(exe|msixbundle|appinstaller)$",
+      "detect": "^TranslucentTB",
+      "issue": null,
+      "repoInfo": {
+        "stars": 21168,
+        "license": "GPL-3.0",
+        "owner": "TranslucentTB",
+        "ownerType": "Organization",
+        "archived": false,
+        "pushed": "2026-12-10T02:55:13Z"
+      },
+      "iconFallback": "https://github.com/TranslucentTB.png?size=128",
+      "stats": {
+        "downloads": 56345894
+      },
+      "latest": {
+        "version": "2026.4",
+        "published": "2026-11-25T22:28:37Z",
+        "assetName": "bundle.msixbundle",
+        "url": "https://github.com/TranslucentTB/TranslucentTB/releases/download/2026.4/bundle.msixbundle",
+        "size": 4271517,
+        "sha256": "3d89c83636f5d8ac127b7dd754686957bf86dbf3dbd5d12cb3021d7d7d768d41"
+      },
+      "virustotal": {
+        "link": "https://www.virustotal.com/gui/file/3d89c83636f5d8ac127b7dd754686957bf86dbf3dbd5d12cb3021d7d7d768d41",
+        "checked": false
+      }
+    },
+    {
+      "id": "powertoys",
+      "name": "PowerToys",
+      "developer": "Microsoft",
+      "repo": "microsoft/PowerToys",
+      "homepage": "https://learn.microsoft.com/windows/powertoys/",
+      "description": "Ferramentas extras da Microsoft: organizar janelas, renomear em massa, conta-gotas e mais.",
+      "longDescription": "Coleção oficial e de código aberto da Microsoft com dezenas de utilitários: FancyZones para organizar janelas, PowerRename, seletor de cores, atalhos de teclado, busca rápida e muito mais.",
+      "category": "produtividade",
+      "tags": [
+        "produtividade",
+        "janelas",
+        "atalhos",
+        "microsoft"
+      ],
+      "icon": "",
+      "screenshots": [],
+      "openSource": true,
+      "license": "MIT",
+      "badges": {
+        "official": false,
+        "verified": false
+      },
+      "assetPattern": "^PowerToysUserSetup-.*-x64\\.exe$",
+      "detect": "^PowerToys",
+      "issue": null,
+      "repoInfo": {
+        "stars": 142155,
+        "license": "MIT",
+        "owner": "microsoft",
+        "ownerType": "Organization",
+        "archived": false,
+        "pushed": "2026-12-12T15:47:40Z"
+      },
+      "iconFallback": "https://github.com/microsoft.png?size=128",
+      "stats": {
+        "downloads": 34509344
+      },
+      "latest": {
+        "version": "0.102.3290",
+        "published": "2026-12-01T04:59:17Z",
+        "assetName": "PowerToysUserSetup-0.102.3290.0-x64.exe",
+        "url": "https://github.com/microsoft/PowerToys/releases/download/v0.102.3290/PowerToysUserSetup-0.102.3290.0-x64.exe",
+        "size": 304233344,
+        "sha256": "5b65a6711d21b3ad6b44d84fe7944e1b9cd605d95f4c1533049465d31431884f"
+      },
+      "virustotal": {
+        "link": "https://www.virustotal.com/gui/file/5b65a6711d21b3ad6b44d84fe7944e1b9cd605d95f4c1533049465d31431884f",
+        "checked": false
+      }
+    },
+    {
+      "id": "flowlauncher",
+      "name": "Flow Launcher",
+      "developer": "Flow Launcher",
+      "repo": "Flow-Launcher/Flow.Launcher",
+      "homepage": "https://www.flowlauncher.com",
+      "description": "Busca rápida para abrir apps, arquivos e sites pelo teclado.",
+      "longDescription": "Aperte um atalho e digite: abre programas, acha arquivos, faz contas e pesquisa na web. Tem plugins para quase tudo.",
+      "category": "produtividade",
+      "tags": [
+        "busca",
+        "atalhos",
+        "teclado",
+        "produtividade"
+      ],
+      "icon": "",
+      "screenshots": [],
+      "openSource": true,
+      "license": "MIT",
+      "badges": {
+        "official": false,
+        "verified": false
+      },
+      "assetPattern": "^Flow-Launcher-Setup\\.exe$",
+      "detect": "^Flow Launcher",
+      "issue": null,
+      "repoInfo": {
+        "stars": 16270,
+        "license": "MIT",
+        "owner": "Flow-Launcher",
+        "ownerType": "Organization",
+        "archived": false,
+        "pushed": "2026-12-12T18:13:29Z"
+      },
+      "iconFallback": "https://github.com/Flow-Launcher.png?size=128",
+      "stats": {
+        "downloads": 1191869
+      },
+      "latest": {
+        "version": "2.1.4",
+        "published": "2026-09-20T11:11:21Z",
+        "assetName": "Flow-Launcher-Setup.exe",
+        "url": "https://github.com/Flow-Launcher/Flow.Launcher/releases/download/v2.1.4/Flow-Launcher-Setup.exe",
+        "size": 101789184,
+        "sha256": "0e7b4ea82192702a98a10f8ec257c3830f6591b80517d291a83854c0df54fc20"
+      },
+      "virustotal": {
+        "link": "https://www.virustotal.com/gui/file/0e7b4ea82192702a98a10f8ec257c3830f6591b80517d291a83854c0df54fc20",
+        "checked": false
+      }
+    },
+    {
+      "id": "rainmeter",
+      "name": "Rainmeter",
+      "developer": "Rainmeter",
+      "repo": "rainmeter/rainmeter",
+      "homepage": "https://www.rainmeter.net",
+      "description": "Widgets na área de trabalho: relógio, uso do PC, música e muito mais.",
+      "longDescription": "Coloque widgets personalizáveis na área de trabalho: relógios, medidores de CPU e memória, player de música, clima. Milhares de temas feitos pela comunidade.",
+      "category": "personalizacao",
+      "tags": [
+        "widgets",
+        "área de trabalho",
+        "temas",
+        "personalização"
+      ],
+      "icon": "",
+      "screenshots": [],
+      "openSource": true,
+      "license": "GPL-2.0",
+      "badges": {
+        "official": false,
+        "verified": false
+      },
+      "assetPattern": "^Rainmeter-.*\\.exe$",
+      "detect": "^Rainmeter",
+      "issue": null,
+      "repoInfo": {
+        "stars": 6230,
+        "license": "GPL-2.0",
+        "owner": "rainmeter",
+        "ownerType": "Organization",
+        "archived": false,
+        "pushed": "2026-12-11T06:39:01Z"
+      },
+      "iconFallback": "https://github.com/rainmeter.png?size=128",
+      "stats": {
+        "downloads": 67910192
+      },
+      "latest": {
+        "version": "4.5.28.3936",
+        "published": "2026-10-12T18:41:52Z",
+        "assetName": "Rainmeter-4.5.28.exe",
+        "url": "https://github.com/rainmeter/rainmeter/releases/download/v4.5.28.3936/Rainmeter-4.5.28.exe",
+        "size": 2634752,
+        "sha256": "de6e010f8c28882bc28dcd8f319c899f34dfddec51e1e4dd4e7a23f68ebfe14d"
+      },
+      "virustotal": {
+        "link": "https://www.virustotal.com/gui/file/de6e010f8c28882bc28dcd8f319c899f34dfddec51e1e4dd4e7a23f68ebfe14d",
+        "checked": false
+      }
+    }
+  ]
+}
