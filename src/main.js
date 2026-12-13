@@ -1,4 +1,4 @@
-const { app, BrowserWindow, ipcMain, nativeTheme, nativeImage, shell, dialog, Notification, Tray, Menu } = require('electron');
+const { app, BrowserWindow, ipcMain, nativeTheme, nativeImage, shell, dialog, Notification, Tray, Menu, clipboard } = require('electron');
 const fs = require('fs');
 const path = require('path');
 const os = require('os');
@@ -421,6 +421,11 @@ ipcMain.handle('store:saveWave', safe(async (id) => {
   store.writeWave(r.filePath, entry);
   return { path: r.filePath };
 }));
+// Apoiar o projeto / suporte (dados do apoio.json do site, iguais aos da Ilha).
+const support = require('./support');
+ipcMain.handle('support:get', safe(() => support.get().then((s) => ({ pix: s.pix, links: s.links, support: s.support }))));
+ipcMain.handle('support:mail', safe((to) => { if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(to))) throw new Error('E-mail inválido.'); shell.openExternal('mailto:' + to + '?subject=' + encodeURIComponent('Leve ' + app.getVersion())); return true; }));
+ipcMain.handle('clip:write', safe((t) => { clipboard.writeText(String(t || '')); return true; }));
 ipcMain.handle('open:external', safe((url) => {
   if (!/^https:\/\/[\w.-]+(\/|$)/.test(String(url))) throw new Error('Link inválido.');
   return shell.openExternal(String(url));

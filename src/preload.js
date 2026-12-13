@@ -39,6 +39,8 @@ contextBridge.exposeInMainWorld('leve', {
     onOpenApp: (fn) => on('open-app', fn)
   },
   openExternal: (url) => invoke('open:external', url),
+  copyText: (t) => invoke('clip:write', t),
+  support: { get: () => invoke('support:get'), mail: (to) => invoke('support:mail', to) },
   notices: { list: () => invoke('notices:list'), read: (ids) => invoke('notices:read', ids), on: (fn) => on('notices', fn) },
   onOpenPage: (fn) => on('open-page', fn),
   onToast: (fn) => on('toast', fn),

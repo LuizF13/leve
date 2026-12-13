@@ -388,3 +388,30 @@ $('#adminBtn').addEventListener('click', async () => {
   const begin = () => (window.startStore ? window.startStore() : go('home'));
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', begin, { once: true }); else begin();
 })();
+
+// ---------- Apoiar o projeto e suporte (página Sobre) ----------
+(function () {
+  let sup = null;
+  const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  async function loadSupport() {
+    const r = await leve.support.get();
+    sup = r.ok ? r.data : { pix: null, links: [], support: {} };
+    const has = !!(sup.pix || sup.links.length);
+    $('#supportEmpty').textContent = has ? '' : 'As formas de apoio vão aparecer aqui em breve. Obrigado pela intenção!';
+    $('#supportEmpty').classList.toggle('hidden', has);
+    $('#supportPix').classList.toggle('hidden', !sup.pix);
+    if (sup.pix) $('#pixQr').src = sup.pix.qr;
+    $('#supportLinks').innerHTML = sup.links.map((l, i) => `<button class="support-link" data-i="${i}"><b>${esc(l.title)}</b>${l.desc ? `<span>${esc(l.desc)}</span>` : ''}</button>`).join('');
+    $('#supportMail').classList.toggle('hidden', !sup.support.email);
+  }
+  $('#supportBtn').addEventListener('click', () => {
+    const open = $('#supportPanel').classList.toggle('hidden') === false;
+    $('#supportBtn').lastChild.textContent = open ? 'Fechar' : 'Apoiar';
+    if (open) loadSupport();
+  });
+  $('#supportLinks').addEventListener('click', (e) => { const b = e.target.closest('[data-i]'); if (b && sup) leve.openExternal(sup.links[Number(b.dataset.i)].url); });
+  $('#pixCopy').addEventListener('click', async () => { if (!sup || !sup.pix) return; await leve.copyText(sup.pix.code); toast('Pix copiado'); });
+  $('#supportIssue').addEventListener('click', () => leve.openExternal('https://github.com/LuizF13/leve/issues/new'));
+  $('#supportMail').addEventListener('click', () => { if (sup && sup.support.email) leve.support.mail(sup.support.email); });
+  leve.support.get().then((r) => { if (r.ok && r.data.support.email) $('#supportMail').classList.remove('hidden'); });
+})();

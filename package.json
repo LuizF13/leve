@@ -1,7 +1,7 @@
 {
   "name": "leve",
   "productName": "Leve",
-  "version": "1.4.4",
+  "version": "1.4.5",
   "description": "Leve - otimizador simples: feche apps, controle a inicialização e desinstale programas.",
   "main": "src/main.js",
   "author": "Leve",
@@ -65,7 +65,8 @@
     ]
   },
   "dependencies": {
-    "electron-updater": "^6.8.11"
+    "electron-updater": "^6.8.11",
+    "qrcode": "^1.5.4"
   },
   "devDependencies": {
     "@iconify-json/solar": "^1.2.18",

@@ -301,6 +301,21 @@
             </div>
             <button class="btn primary" id="checkUpdates">Procurar atualizações</button>
           </div>
+          <div class="card support-card">
+            <div class="card-head"><div><h2>Apoiar o projeto</h2><p class="muted">O Leve é grátis e continua sendo. Se ele te ajuda e você quiser dar uma força (um cafezinho), é por aqui. Só se quiser.</p></div><button class="btn outline" id="supportBtn"><i data-icon="like"></i>Apoiar</button></div>
+            <div class="support-panel hidden" id="supportPanel">
+              <p class="muted" id="supportEmpty">Carregando…</p>
+              <div class="pix hidden" id="supportPix">
+                <img id="pixQr" alt="QR Code do Pix" />
+                <div class="pix-txt"><b>Pix</b><span>Aponte a câmera do app do banco para o QR Code, ou copie o código.</span><button class="btn outline" id="pixCopy">Copiar Pix copia e cola</button></div>
+              </div>
+              <div class="support-links" id="supportLinks"></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-head"><div><h2>Suporte</h2><p class="muted">Achou um problema ou tem uma ideia? Conte para a gente.</p></div>
+              <div class="support-btns"><button class="btn outline hidden" id="supportMail">Mandar e-mail</button><button class="btn outline" id="supportIssue"><i data-icon="bug"></i>Relatar problema</button></div></div>
+          </div>
           <div class="card">
             <div class="card-head"><h2>O que o Leve faz</h2></div>
             <ul class="features">
