@@ -180,6 +180,8 @@ ipcMain.handle('store:setPrefs', safe((patch) => {
 
 // ---------- Avisos e notificações ----------
 function notify(title, body, onClick) {
+  // Cópias de teste nunca mostram notificação (o Windows poderia criar atalhos de teste no menu Iniciar).
+  if (!app.isPackaged) return;
   if (!store.getPrefs().notify || !Notification.isSupported()) return;
   const n = new Notification({ title, body, icon: path.join(__dirname, '..', 'build', 'icon.png'), silent: false });
   n.on('click', () => { showWindow(); if (onClick) onClick(); });
