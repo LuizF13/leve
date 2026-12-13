@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-12-13T00:10:18.468Z",
+  "updated": "2026-12-13T05:31:01.823Z",
   "categories": [
     {
       "id": "ilha",
@@ -117,12 +117,12 @@
       "detect": "^Ilha( |$)",
       "issue": null,
       "latest": {
-        "version": "1.1.0",
-        "published": "2026-12-13T00:08:16Z",
-        "assetName": "Ilha-Setup-1.1.0.exe",
-        "url": "https://github.com/LuizF13/ilha/releases/download/v1.1.0/Ilha-Setup-1.1.0.exe",
-        "size": 122048144,
-        "sha256": "b430e6b7a78dd3b8906b2fd17eed7780c319a970a3698afa0e7ec9a76accb043"
+        "version": "1.1.5",
+        "published": "2026-12-13T05:28:11Z",
+        "assetName": "Ilha-Setup-1.1.5.exe",
+        "url": "https://github.com/LuizF13/ilha/releases/download/v1.1.5/Ilha-Setup-1.1.5.exe",
+        "size": 122052784,
+        "sha256": "1b6861038f6e45daa9ebfd85aa4b32acc0fc579d24ec85a9b53ccdad3960ff02"
       },
       "repoInfo": {
         "stars": 0,
@@ -130,13 +130,64 @@
         "owner": "LuizF13",
         "ownerType": "User",
         "archived": false,
-        "pushed": "2026-12-13T00:07:32Z"
+        "pushed": "2026-12-13T05:27:27Z"
       },
       "stats": {
-        "downloads": 6
+        "downloads": 12
       },
       "virustotal": {
-        "link": "https://www.virustotal.com/gui/file/b430e6b7a78dd3b8906b2fd17eed7780c319a970a3698afa0e7ec9a76accb043",
+        "link": "https://www.virustotal.com/gui/file/1b6861038f6e45daa9ebfd85aa4b32acc0fc579d24ec85a9b53ccdad3960ff02",
+        "checked": false
+      }
+    },
+    {
+      "id": "barra",
+      "name": "Barra",
+      "developer": "LuizF13",
+      "repo": "LuizF13/barra",
+      "homepage": "https://github.com/LuizF13/barra",
+      "description": "Uma barra de tarefas nova para o Windows 11: vidro líquido, tudo personalizável e widgets.",
+      "longDescription": "Troca a barra de tarefas do Windows por uma barra própria com efeito de vidro líquido, em barra inteira ou doca flutuante. Dá para mudar cores, estilo do vidro, tamanho, a posição de cada item e ligar widgets como música, processador, clima e lixeira. A barra do Windows sempre volta se você fechar ou desinstalar. Feita com a mesma cara do Leve.",
+      "category": "barra",
+      "tags": [
+        "barra de tarefas",
+        "doca",
+        "vidro",
+        "personalização",
+        "widgets"
+      ],
+      "icon": "https://raw.githubusercontent.com/LuizF13/barra/main/build/icon.png",
+      "screenshots": [],
+      "openSource": true,
+      "license": "MIT",
+      "badges": {
+        "official": true,
+        "verified": true
+      },
+      "assetPattern": "^Barra-Setup-.*\\.exe$",
+      "detect": "^Barra( |$)",
+      "issue": null,
+      "repoInfo": {
+        "stars": 0,
+        "license": null,
+        "owner": "LuizF13",
+        "ownerType": "User",
+        "archived": false,
+        "pushed": "2026-12-13T05:25:37Z"
+      },
+      "stats": {
+        "downloads": 2
+      },
+      "latest": {
+        "version": "1.0.1",
+        "published": "2026-12-13T05:26:12Z",
+        "assetName": "Barra-Setup-1.0.1.exe",
+        "url": "https://github.com/LuizF13/barra/releases/download/v1.0.1/Barra-Setup-1.0.1.exe",
+        "size": 121834065,
+        "sha256": "b9a9f5069737ed3a9118f1f8fb9cfc49ff5b3339d01d6126eaec61d298168354"
+      },
+      "virustotal": {
+        "link": "https://www.virustotal.com/gui/file/b9a9f5069737ed3a9118f1f8fb9cfc49ff5b3339d01d6126eaec61d298168354",
         "checked": false
       }
     },
