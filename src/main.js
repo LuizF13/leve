@@ -252,6 +252,19 @@ async function launchCatalogApp(id) {
   return { name: entry.name };
 }
 ipcMain.handle('store:launch', safe((id) => launchCatalogApp(id)));
+// Quais programas estão abertos agora (só os nomes), para a loja mostrar "Em uso".
+const { execFile } = require('child_process');
+ipcMain.handle('store:running', safe(() => new Promise((resolve) => {
+  execFile('tasklist.exe', ['/fo', 'csv', '/nh'], { windowsHide: true, maxBuffer: 8 * 1024 * 1024 }, (err, out) => {
+    if (err) return resolve([]);
+    const names = new Set();
+    for (const line of String(out).split(/\r?\n/)) {
+      const m = line.match(/^"([^"]+)"/);
+      if (m) names.add(m[1].replace(/\.exe$/i, '').toLowerCase());
+    }
+    resolve([...names]);
+  });
+})));
 ipcMain.handle('store:shortcut', safe(async (id) => {
   const entry = store.findApp(String(id));
   if (!entry) throw new Error('App não encontrado na loja.');

@@ -168,15 +168,21 @@ async function install(app, onStep, { dryRun = false } = {}) {
 
   if (dryRun) { fs.rmSync(target, { force: true }); return { ok: true, sha256: sha, defender: scan.available, dryRun: true }; }
 
-  // 4) Abre o instalador oficial (o Windows cuida das permissões dele).
-  onStep({ step: 'install' });
+  // 4) Instala. Apps oficiais da família (Ilha, Barra...) instalam direto, sem assistente, e o Leve
+  //    espera terminar; os outros abrem o instalador oficial (o Windows cuida das permissões dele).
+  const SILENT_OK = new Set(['/S', '/silent', '/verysilent', '/quiet', '/qn', '/norestart']);
+  const silent = app.badges && app.badges.official && Array.isArray(app.silentArgs) && app.silentArgs.length && app.silentArgs.every((x) => SILENT_OK.has(x));
+  onStep({ step: 'install', silent: !!silent });
   await new Promise((resolve, reject) => {
-    const ps = spawn('powershell.exe', ['-NoProfile', '-NonInteractive', '-WindowStyle', 'Hidden', '-Command', `Start-Process -FilePath '${target.replace(/'/g, "''")}'`], { windowsHide: true });
+    const file = target.replace(/'/g, "''");
+    const cmd = silent ? `Start-Process -FilePath '${file}' -ArgumentList '${app.silentArgs.join(' ')}' -Wait` : `Start-Process -FilePath '${file}'`;
+    const ps = spawn('powershell.exe', ['-NoProfile', '-NonInteractive', '-WindowStyle', 'Hidden', '-Command', cmd], { windowsHide: true });
     ps.on('close', (code) => (code === 0 ? resolve() : reject(new Error('Não consegui abrir o instalador.'))));
     ps.on('error', reject);
   });
-  onStep({ step: 'done', defender: scan.available });
-  return { ok: true, sha256: sha, defender: scan.available };
+  if (silent) fs.rmSync(target, { force: true });
+  onStep({ step: 'done', defender: scan.available, silent: !!silent });
+  return { ok: true, sha256: sha, defender: scan.available, silent: !!silent };
 }
 
 // ---------- Instalação por comando oficial (ex.: Spicetify) ----------

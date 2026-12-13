@@ -1,7 +1,7 @@
 /* global leve, $, $$, esc, icon, toast, go, pageHooks, confirmSheet, current, fmtBytes */
 // Loja do Leve: Início, Explorar, página do app, Salvos, Enviar, Avisos, Configurações e primeira abertura.
 
-const S = { catalog: null, prefs: {}, saved: [], installed: [], notices: [], progress: {}, category: null, detailId: null, detailFrom: 'home' };
+const S = { catalog: null, prefs: {}, saved: [], installed: [], running: [], notices: [], progress: {}, category: null, detailId: null, detailFrom: 'home' };
 const SUBMIT_URL = 'https://github.com/LuizF13/leve/issues/new?template=enviar-app.yml';
 
 const INTERESTS = [
@@ -35,6 +35,14 @@ function fmtCount(n) {
 const plural = (n) => (n === 1 ? '1 app' : `${n} apps`);
 const fmtDate = (d) => (d ? new Date(d).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' }) : '');
 
+// Aberto agora? Compara o nome do programa (campo "process" do catálogo, ou o nome do app sem espaços)
+// com a lista de programas rodando.
+function isRunning(a) {
+  if (a.id === 'leve') return true;
+  if (!isInstalled(a)) return false;
+  const names = (Array.isArray(a.process) ? a.process : [a.process || a.name.replace(/\s+/g, '')]).map((n) => String(n).toLowerCase().replace(/\.exe$/, ''));
+  return names.some((n) => S.running.includes(n));
+}
 function isInstalled(a) {
   if (!a.detect) return false;
   try { const re = new RegExp(a.detect, 'i'); return S.installed.some((n) => re.test(n)); } catch { return false; }
@@ -63,7 +71,7 @@ function seals(a, small) {
   return out.join('');
 }
 function appCard(a) {
-  const status = a.id === 'leve' ? '<span class="badge soft">Em uso</span>' : isInstalled(a) ? '<span class="badge soft">Instalado</span>' : !a.latest ? '<span class="badge outline">Em breve</span>' : '';
+  const status = isRunning(a) ? '<span class="badge soft live">Em uso</span>' : isInstalled(a) ? '<span class="badge soft">Instalado</span>' : !a.latest ? '<span class="badge outline">Em breve</span>' : '';
   return `<button class="app-card" data-app="${esc(a.id)}">
     <div class="app-card-top">${appIcon(a)}${status}</div>
     <div class="app-card-name"><strong>${esc(a.name)}</strong>${seals(a, true)}</div>
@@ -168,7 +176,8 @@ function renderSaved() {
 // ---------- Meus apps ----------
 async function launch(a) {
   const r = await leve.store.launch(a.id);
-  if (r.ok) toast(r.data.self ? 'Você já está no Leve' : `Abrindo ${a.name}…`); else toast(r.error, 'err');
+  if (r.ok) toast(r.data.self ? 'Você já está no Leve' : isRunning(a) ? `${a.name} já está aberto` : `Iniciando ${a.name}…`); else toast(r.error, 'err');
+  setTimeout(refreshRunning, 2500); // o botão vira "Em uso" quando o app abre
 }
 function renderLibrary() {
   if (!S.catalog) return;
@@ -180,7 +189,7 @@ function renderLibrary() {
       ${appIcon(a)}
       <div class="lib-main"><strong>${esc(a.name)}</strong><span>${esc(catName(a.category))}${a.latest?.version ? ` · v${esc(a.latest.version)}` : ''}</span></div>
       <button class="btn ghost icon-only" data-info title="Ver página do app">${icon('about')}</button>
-      <button class="btn primary" data-open>${icon('play')}${a.id === 'leve' ? 'Em uso' : a.install?.type === 'command' ? 'Comandos' : 'Abrir'}</button>
+      ${a.install?.type === 'command' ? `<button class="btn primary" data-open>${icon('play')}Comandos</button>` : isRunning(a) ? `<button class="btn ghost in-use" data-open title="Já está aberto. Clique para trazer para a frente.">${icon('check')}Em uso</button>` : `<button class="btn primary" data-open>${icon('play')}Iniciar</button>`}
     </div>`).join('') : emptyBox('Nenhum app da loja instalado ainda. Explore a loja e instale o primeiro!');
   wireImages(el);
   $$('.lib-card', el).forEach((card) => {
@@ -231,7 +240,8 @@ function renderDetail() {
   else if (isCommand) mainBtn = `<button class="btn primary big" data-run="0">${icon('play')}${installed ? 'Rodar de novo' : 'Instalar com o comando oficial'}</button>`;
   else if (!a.latest) mainBtn = `<button class="btn ghost" disabled>Em breve</button>`;
   else if (busy) mainBtn = `<button class="btn primary" disabled>Instalando…</button>`;
-  else if (installed) mainBtn = `<button class="btn primary big" id="openBtn">${icon('play')}Abrir</button>`;
+  else if (installed && isRunning(a)) mainBtn = `<button class="btn ghost big in-use" id="openBtn" title="Já está aberto. Clique para trazer para a frente.">${icon('check')}Em uso</button>`;
+  else if (installed) mainBtn = `<button class="btn primary big" id="openBtn">${icon('play')}Iniciar</button>`;
   else mainBtn = `<button class="btn primary big" id="installBtn">${icon('download')}Instalar${a.latest.size ? ` · ${fmtBytes(a.latest.size)}` : ''}</button>`;
 
   el.innerHTML = `
@@ -330,9 +340,10 @@ function renderDetail() {
     renderDetail();
     const r = await leve.store.install(a.id);
     if (!r.ok) { S.progress[a.id] = { ...(S.progress[a.id] || {}), error: r.error }; toast(r.error, 'err'); }
-    else toast(`Instalador do ${a.name} aberto`);
+    else toast(r.data.silent ? `${a.name} instalado` : `Instalador do ${a.name} aberto. Termine a instalação nele.`);
     if (current === 'detail' && S.detailId === a.id) renderDetail();
-    refreshInstalled();
+    // Fica conferindo até o Windows mostrar o app instalado; aí o botão vira "Iniciar".
+    if (r.ok) waitInstalled(a);
   });
 }
 leve.store.onProgress((p) => {
@@ -479,10 +490,45 @@ async function refreshCatalogOnline() {
     else ({ home: renderHome, explore: renderExplore, saved: renderSaved, detail: renderDetail })[current]();
   }
 }
+// Depois de instalar, confere a cada 3 s (por até 10 min) se o app já aparece como instalado.
+function waitInstalled(a) {
+  const t0 = Date.now();
+  const tick = async () => {
+    await refreshInstalled();
+    if (isInstalled(a)) { delete S.progress[a.id]; toast(`${a.name} pronto. É só clicar em Iniciar.`); rerender(); return; }
+    if (Date.now() - t0 < 10 * 60000) setTimeout(tick, 3000);
+  };
+  tick();
+}
+function rerender() {
+  if (current === 'home' && !$('#homeSearch').value) renderHome();
+  if (current === 'explore') renderExplore();
+  if (current === 'library') renderLibrary();
+  if (current === 'saved') renderSaved();
+  if (current === 'detail') renderDetail();
+}
+// Programas abertos (para "Em uso"). Só redesenha se mudou alguma coisa que a loja mostra.
+async function refreshRunning() {
+  const r = await leve.store.running();
+  if (!r.ok) return;
+  const before = S.catalog ? S.catalog.apps.map((a) => isRunning(a)).join() : '';
+  S.running = r.data;
+  const after = S.catalog ? S.catalog.apps.map((a) => isRunning(a)).join() : '';
+  if (before !== after) rerender();
+}
+// Enquanto a loja estiver na tela, confere sozinha: abertos a cada 4 s, instalados a cada 12 s.
+let liveTick = 0;
+setInterval(() => {
+  if (document.hidden || !['home', 'explore', 'library', 'saved', 'detail'].includes(current)) return;
+  refreshRunning();
+  if (++liveTick % 3 === 0) refreshInstalled();
+}, 4000);
 async function refreshInstalled() {
   const r = await leve.store.installed();
   if (r.ok) {
+    const changed = JSON.stringify(r.data) !== JSON.stringify(S.installed);
     S.installed = r.data;
+    if (!changed) return;
     const n = S.catalog ? S.catalog.apps.filter((a) => isInstalled(a)).length : 0;
     $('#countLibrary').textContent = n ? String(n) : '';
     if (current === 'home') renderHome();
@@ -519,6 +565,7 @@ window.startStore = async () => {
   await loadCatalog(false, 'fast');
   text.textContent = 'Quase lá…';
   refreshInstalled();
+  refreshRunning();
   refreshCatalogOnline();
   leve.notices.list().then((r) => { if (r.ok) { S.notices = r.data; renderNotices(); } });
   // Tempo mínimo da animação, para não piscar.
