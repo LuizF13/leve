@@ -189,6 +189,7 @@ function renderLibrary() {
       ${appIcon(a)}
       <div class="lib-main"><strong>${esc(a.name)}</strong><span>${esc(catName(a.category))}${a.latest?.version ? ` · v${esc(a.latest.version)}` : ''}</span></div>
       <button class="btn ghost icon-only" data-info title="Ver página do app">${icon('about')}</button>
+      ${a.id !== 'leve' && a.install?.type !== 'command' ? `<button class="btn ghost icon-only" data-uninstall title="Desinstalar">${icon('uninstall')}</button>` : ''}
       ${a.install?.type === 'command' ? `<button class="btn primary" data-open>${icon('play')}Comandos</button>` : isRunning(a) ? `<button class="btn ghost in-use" data-open title="Já está aberto. Clique para trazer para a frente.">${icon('check')}Em uso</button>` : `<button class="btn primary" data-open>${icon('play')}Iniciar</button>`}
     </div>`).join('') : emptyBox('Nenhum app da loja instalado ainda. Explore a loja e instale o primeiro!');
   wireImages(el);
@@ -196,7 +197,32 @@ function renderLibrary() {
     const a = S.catalog.apps.find((x) => x.id === card.dataset.id);
     $('[data-open]', card).addEventListener('click', () => (a.install?.type === 'command' ? openDetail(a.id, 'library') : launch(a)));
     $('[data-info]', card).addEventListener('click', () => openDetail(a.id, 'library'));
+    $('[data-uninstall]', card)?.addEventListener('click', () => uninstallApp(a));
   });
+}
+
+// Desinstalar pela loja. Apps da família: fecha, desinstala direto e apaga as sobras (configurações e
+// cache). Outros: abre o desinstalador oficial deles.
+async function uninstallApp(a) {
+  const official = a.badges && a.badges.official;
+  const ok = await confirmSheet({
+    title: `Desinstalar ${a.name}?`,
+    text: official ? `O Leve fecha o ${a.name}, desinstala e apaga as configurações e sobras dele. Não dá para desfazer (só instalando de novo).` : `O Leve abre o desinstalador oficial do ${a.name}. Siga os passos na janela que abrir.`,
+    ok: 'Desinstalar', danger: true,
+    img: BUNDLED_ICONS[a.id] || a.icon || a.iconFallback || 'logo.png'
+  });
+  if (!ok) return;
+  S.progress[a.id] = { step: 'uninstall' };
+  rerender();
+  const r = await leve.store.uninstall(a.id);
+  delete S.progress[a.id];
+  if (!r.ok) { toast(r.error, 'err'); rerender(); return; }
+  if (r.data.done) toast(`${a.name} desinstalado${r.data.removed && r.data.removed.length ? ' e sobras apagadas' : ''}`);
+  else toast(`Desinstalador do ${a.name} aberto. Siga os passos nele.`);
+  // Confere até sumir da lista de instalados (desinstalador oficial pode demorar).
+  const t0 = Date.now();
+  const tick = async () => { await refreshInstalled(); if (isInstalled(a) && Date.now() - t0 < 10 * 60000) setTimeout(tick, 3000); else rerender(); };
+  tick();
 }
 
 // ---------- Página do app ----------
@@ -239,6 +265,7 @@ function renderDetail() {
   if (a.id === 'leve') mainBtn = `<button class="btn ghost" disabled>${icon('check')}Você já está usando</button>`;
   else if (isCommand) mainBtn = `<button class="btn primary big" data-run="0">${icon('play')}${installed ? 'Rodar de novo' : 'Instalar com o comando oficial'}</button>`;
   else if (!a.latest) mainBtn = `<button class="btn ghost" disabled>Em breve</button>`;
+  else if (p && p.step === 'uninstall') mainBtn = `<button class="btn ghost" disabled>Desinstalando…</button>`;
   else if (busy) mainBtn = `<button class="btn primary" disabled>Instalando…</button>`;
   else if (installed && isRunning(a)) mainBtn = `<button class="btn ghost big in-use" id="openBtn" title="Já está aberto. Clique para trazer para a frente.">${icon('check')}Em uso</button>`;
   else if (installed) mainBtn = `<button class="btn primary big" id="openBtn">${icon('play')}Iniciar</button>`;
@@ -259,11 +286,12 @@ function renderDetail() {
           ${installed && a.id !== 'leve' && !isCommand
             ? `<button class="btn outline" id="shortcutBtn" title="Criar atalho na área de trabalho">${icon('desktop')}Atalho</button>`
             : `<button class="btn outline" id="waveBtn" title="Salvar um atalho .wave deste app">${icon('link')}Atalho .wave</button>`}
+          ${installed && a.id !== 'leve' && !isCommand && !busy ? `<button class="btn danger-outline" id="uninstallBtn" title="Desinstalar e apagar as sobras">${icon('uninstall')}Desinstalar</button>` : ''}
         </div>
         ${installed && a.latest && a.id !== 'leve' && !busy && !isCommand ? '<button class="link small-link" id="reinstallBtn">Instalar de novo</button>' : ''}
       </div>
     </div>
-    ${p ? `<div class="card">${progressHtml(p)}</div>` : ''}
+    ${p && p.step !== 'uninstall' ? `<div class="card">${progressHtml(p)}</div>` : ''}
     ${isCommand ? `<div class="card cmd-card">
       <div class="card-head"><h2>${icon('code')} Instalação por comando oficial</h2><span class="badge soft">PowerShell · sem administrador</span></div>
       <p class="muted cmd-intro">Esse app não tem instalador comum. A instalação oficial é este comando, que baixa o script direto do GitHub de ${esc(String(a.repo).split('/')[0])}. O Leve abre uma janela do PowerShell para você acompanhar.</p>
@@ -322,6 +350,7 @@ function renderDetail() {
     if (r.ok) toast(`Atalho do ${a.name} criado na área de trabalho`); else toast(r.error, 'err');
   });
   $('#openBtn')?.addEventListener('click', () => launch(a));
+  $('#uninstallBtn')?.addEventListener('click', () => uninstallApp(a));
   $$('[data-copy]', el).forEach((b) => b.addEventListener('click', async () => {
     try { await navigator.clipboard.writeText(a.install.steps[Number(b.dataset.copy)].command); toast('Comando copiado'); } catch { toast('Não consegui copiar', 'err'); }
   }));

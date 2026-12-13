@@ -138,6 +138,10 @@
       "process": "Ilha",
       "silentArgs": [
         "/S"
+      ],
+      "leftovers": [
+        "%APPDATA%\\Ilha",
+        "%LOCALAPPDATA%\\ilha-updater"
       ]
     },
     {

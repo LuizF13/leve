@@ -34,12 +34,14 @@ if (!app.requestSingleInstanceLock()) {
   app.quit();
 } else {
   app.on('second-instance', (_e, argv) => {
-    if (win) { if (win.isMinimized()) win.restore(); win.show(); win.focus(); }
+    showWindow();
     openWave(waveFromArgs(argv));
   });
 }
 
 app.setAppUserModelId('app.leve.otimizador');
+// Leve: o Electron deixa uma "página reserva" pronta à toa (~100 MB). O Leve não precisa.
+app.commandLine.appendSwitch('disable-features', 'SpareRendererForSitePerProcess');
 
 function createWindow() {
   // Tema escolhido nas Configurações (claro, escuro ou do sistema); também deixa o vidro da janela na cor certa.
@@ -67,9 +69,14 @@ function createWindow() {
   win.once('ready-to-show', () => {
     // Testes de desenvolvimento: abre fora da tela e sem foco, para não atrapalhar quem está usando o PC.
     if (!app.isPackaged && process.env.LEVE_SHOT) { win.setPosition(-4000, 0); win.setFocusable(false); win.showInactive(); return; }
-    if (AUTOSTART) { win.showInactive(); win.minimize(); } else { win.show(); }
+    // Só a primeira janela, quando o Leve abre junto com o Windows, fica minimizada.
+    if (AUTOSTART && !createdOnce) { win.showInactive(); win.minimize(); } else { win.show(); }
+    createdOnce = true;
   });
-  win.webContents.once('did-finish-load', () => { if (pendingWave) { send('open-app', pendingWave); pendingWave = null; } });
+  win.webContents.once('did-finish-load', () => {
+    if (pendingWave) { send('open-app', pendingWave); pendingWave = null; }
+    if (lastUpdate) send('update', lastUpdate); // janela recriada: mostra o estado da atualização
+  });
   // Só para testes de desenvolvimento: LEVE_SHOT=arquivo.png tira um print e fecha.
   if (!app.isPackaged && process.env.LEVE_SHOT) {
     win.webContents.on('console-message', (e, level, message, line, source) => fs.appendFileSync(`${process.env.LEVE_SHOT}.log`, `[janela] ${e.level ?? level} ${e.message ?? message} (${e.sourceId ?? source}:${e.lineNumber ?? line})\n`));
@@ -85,13 +92,28 @@ function createWindow() {
   }
   // Com "continuar em segundo plano" ligado, fechar só esconde a janela.
   win.on('close', (e) => {
-    if (!quitting && store.getPrefs().tray) { e.preventDefault(); win.hide(); }
+    if (!quitting && store.getPrefs().tray) { e.preventDefault(); win.hide(); scheduleUnload(); }
   });
+  win.on('show', () => clearTimeout(unloadTimer));
   win.on('maximize', () => send('window:state', { maximized: true }));
   win.on('unmaximize', () => send('window:state', { maximized: false }));
   // Links externos abrem no navegador, nunca dentro do app.
   win.webContents.setWindowOpenHandler(({ url }) => { if (/^https:\/\//.test(url)) shell.openExternal(url); return { action: 'deny' }; });
   win.webContents.on('will-navigate', (e) => e.preventDefault());
+}
+
+// Leve: escondido perto do relógio por 1 minuto, a janela é desmontada e a memória dela volta para o
+// Windows. Ao abrir de novo, ela é recriada (leva um instante, com a tela de carregamento).
+let unloadTimer = null;
+let createdOnce = false;
+let lastUpdate = null;
+function scheduleUnload() {
+  clearTimeout(unloadTimer);
+  unloadTimer = setTimeout(() => {
+    if (!win || win.isDestroyed() || win.isVisible() || quitting) return;
+    win.destroy();
+    win = null;
+  }, 60 * 1000);
 }
 
 function send(channel, payload) {
@@ -203,7 +225,12 @@ const asList = (x) => (Array.isArray(x) ? x.map(String) : []);
 // ---------- Segundo plano (perto do relógio) ----------
 let tray = null;
 let quitting = false;
-function showWindow() { if (!win) return; if (win.isMinimized()) win.restore(); win.show(); win.focus(); }
+function showWindow() {
+  if (!win || win.isDestroyed()) { createWindow(); return; } // estava desmontada: monta de novo
+  if (win.isMinimized()) win.restore();
+  win.show();
+  win.focus();
+}
 function applyTray(enabled) {
   if (enabled && !tray) {
     tray = new Tray(nativeImage.createFromPath(path.join(__dirname, '..', 'build', 'icon.png')).resize({ width: 16, height: 16 }));
@@ -252,6 +279,49 @@ async function launchCatalogApp(id) {
   return { name: entry.name };
 }
 ipcMain.handle('store:launch', safe((id) => launchCatalogApp(id)));
+
+// Desinstalar um app da loja. Apps da família: fecha, desinstala sem perguntas e apaga as sobras
+// listadas no catálogo (configurações, cache de atualização). Outros: abre o desinstalador oficial.
+const LEFTOVER_ROOTS = ['APPDATA', 'LOCALAPPDATA', 'TEMP'];
+function safeLeftover(p, entry) {
+  // Só pastas dentro de AppData/Temp do usuário e com o nome do app no caminho (nada amplo).
+  const m = String(p).match(/^%([A-Z]+)%\\(.+)$/i);
+  if (!m || !LEFTOVER_ROOTS.includes(m[1].toUpperCase())) return null;
+  const base = process.env[m[1].toUpperCase()];
+  if (!base) return null;
+  const full = path.resolve(base, m[2]);
+  if (!full.toLowerCase().startsWith(path.resolve(base).toLowerCase() + path.sep)) return null;
+  const words = [entry.id, entry.name].map((x) => String(x).toLowerCase());
+  if (!words.some((w) => w.length > 2 && full.toLowerCase().includes(w))) return null;
+  return full;
+}
+ipcMain.handle('store:uninstall', safe(async (id) => {
+  const entry = store.findApp(String(id));
+  if (!entry) throw new Error('App não encontrado na loja.');
+  if (entry.id === 'leve') throw new Error('Para desinstalar o Leve, use as Configurações do Windows.');
+  let re;
+  try { re = new RegExp(entry.detect, 'i'); } catch { throw new Error('Não sei identificar esse app.'); }
+  const prog = (await sys.listPrograms()).find((p) => re.test(p.name));
+  if (!prog) throw new Error(`Não achei o ${entry.name} instalado.`);
+  const official = entry.badges && entry.badges.official;
+  if (official) {
+    // Fecha o app antes (senão o desinstalador não consegue apagar os arquivos).
+    for (const n of [].concat(entry.process || entry.name.replace(/\s+/g, ''))) {
+      await new Promise((r) => execFile('taskkill.exe', ['/IM', String(n).replace(/\.exe$/i, '') + '.exe', '/F'], { windowsHide: true }, () => r()));
+    }
+    await new Promise((r) => setTimeout(r, 800));
+    const quiet = await sys.uninstallQuiet(prog.id);
+    if (!quiet) { await sys.uninstallProgram(prog.id); return { opened: true }; }
+    const removed = [];
+    for (const p of entry.leftovers || []) {
+      const full = safeLeftover(p, entry);
+      if (full && fs.existsSync(full)) { try { fs.rmSync(full, { recursive: true, force: true }); removed.push(path.basename(full)); } catch { /* em uso: fica */ } }
+    }
+    return { done: true, removed };
+  }
+  await sys.uninstallProgram(prog.id);
+  return { opened: true };
+}));
 // Quais programas estão abertos agora (só os nomes), para a loja mostrar "Em uso".
 const { execFile } = require('child_process');
 ipcMain.handle('store:running', safe(() => new Promise((resolve) => {
@@ -322,21 +392,22 @@ nativeTheme.on('updated', () => send('theme', { dark: nativeTheme.shouldUseDarkC
 // ---------- Atualização automática ----------
 // Funciona no app instalado: procura versão nova no GitHub Releases ao abrir e a cada 2 horas,
 // baixa em segundo plano e avisa quando estiver pronta.
+function setUpd(state) { lastUpdate = state; send('update', state); }
 function setupUpdater() {
-  if (!app.isPackaged) { send('update', { state: 'dev' }); return; }
+  if (!app.isPackaged) { setUpd({ state: 'dev' }); return; }
   ({ autoUpdater: updater } = require('electron-updater'));
   updater.autoDownload = true;
   updater.autoInstallOnAppQuit = true;
-  updater.on('checking-for-update', () => send('update', { state: 'checking' }));
-  updater.on('update-available', (i) => send('update', { state: 'available', version: i.version }));
-  updater.on('update-not-available', () => send('update', { state: 'latest' }));
-  updater.on('download-progress', (p) => send('update', { state: 'downloading', percent: Math.round(p.percent) }));
+  updater.on('checking-for-update', () => setUpd({ state: 'checking' }));
+  updater.on('update-available', (i) => setUpd({ state: 'available', version: i.version }));
+  updater.on('update-not-available', () => setUpd({ state: 'latest' }));
+  updater.on('download-progress', (p) => setUpd({ state: 'downloading', percent: Math.round(p.percent) }));
   updater.on('update-downloaded', (i) => {
-    send('update', { state: 'ready', version: i.version });
+    setUpd({ state: 'ready', version: i.version });
     notify(`Leve ${i.version} está pronto`, 'Reinicie o Leve para usar a versão nova.', () => send('open-page', 'about'));
   });
-  updater.on('error', () => send('update', { state: 'error' }));
-  const check = () => updater.checkForUpdates().catch(() => send('update', { state: 'error' }));
+  updater.on('error', () => setUpd({ state: 'error' }));
+  const check = () => updater.checkForUpdates().catch(() => setUpd({ state: 'error' }));
   setTimeout(check, 4000);
   setInterval(check, 2 * 60 * 60 * 1000);
 }
@@ -357,8 +428,10 @@ app.whenReady().then(async () => {
   setTimeout(() => pollNotices().catch(() => {}), 6000);
   setInterval(() => pollNotices().catch(() => {}), 30 * 60 * 1000);
   await sys.detectAdmin().catch(() => false);
-  createWindow();
-  win.webContents.once('did-finish-load', setupUpdater);
+  // Abrindo junto com o Windows e com o ícone perto do relógio ligado: não carrega a janela à toa.
+  if (AUTOSTART && store.getPrefs().tray) { createdOnce = true; setTimeout(setupUpdater, 4000); }
+  else { createWindow(); win.webContents.once('did-finish-load', setupUpdater); }
 });
 
-app.on('window-all-closed', () => app.quit());
+// Sem janela mas com o ícone perto do relógio, o Leve continua rodando (leve, só o essencial).
+app.on('window-all-closed', () => { if (quitting || !store.getPrefs().tray) app.quit(); });

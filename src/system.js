@@ -483,6 +483,23 @@ async function uninstallProgram(id) {
   return { ok: true };
 }
 
+// Desinstala sem perguntas (apps da família, que têm desinstalador silencioso) e espera terminar.
+async function uninstallQuiet(id) {
+  const { out } = await runPS(`(Get-ItemProperty -LiteralPath ${psStr(id)}).QuietUninstallString`);
+  const cmd = out.trim();
+  if (!cmd) return false; // sem modo silencioso: quem chamou abre o desinstalador normal
+  const name = (await runPS(`(Get-ItemProperty -LiteralPath ${psStr(id)}).DisplayName`)).out.trim();
+  if (ESSENTIAL_PROGRAMS.test(name)) throw new Error('Esse programa é essencial e fica protegido.');
+  let file;
+  let args = '';
+  if (cmd.startsWith('"')) { const end = cmd.indexOf('"', 1); file = cmd.slice(1, end); args = cmd.slice(end + 1).trim(); }
+  else { const m = cmd.match(/^(.+?\.exe)\s*(.*)$/i); file = m ? m[1] : cmd; args = m ? m[2] : ''; }
+  const argPart = args ? ` -ArgumentList ${psStr(args)}` : '';
+  const { out: res } = await runPS(`try { Start-Process -FilePath ${psStr(file)}${argPart} -Wait -ErrorAction Stop; 'ok' } catch { 'erro: ' + $_.Exception.Message }`, { timeout: 5 * 60000 });
+  if (!res.startsWith('ok')) throw new Error('Não consegui desinstalar.');
+  return true;
+}
+
 // ---------- Abrir apps pelo launcher ----------
 // Usa a lista de apps do menu Iniciar (serve para .exe e para apps da Microsoft Store).
 async function listStartApps() {
@@ -551,5 +568,5 @@ module.exports = {
   listStartApps, launchStartApp, createDesktopShortcut,
   listApps, closeApp, closeAppElevated,
   listStartup, setStartup, addStartup, removeStartup,
-  listPrograms, uninstallProgram
+  listPrograms, uninstallProgram, uninstallQuiet
 };

@@ -21,6 +21,7 @@ contextBridge.exposeInMainWorld('leve', {
     toggleSaved: (id) => invoke('store:toggleSaved', id),
     installed: () => invoke('store:installed'),
     running: () => invoke('store:running'),
+    uninstall: (id) => invoke('store:uninstall', id),
     install: (id) => invoke('store:install', id),
     saveWave: (id) => invoke('store:saveWave', id),
     launch: (id) => invoke('store:launch', id),
