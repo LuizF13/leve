@@ -280,6 +280,72 @@ async function launchCatalogApp(id) {
 }
 ipcMain.handle('store:launch', safe((id) => launchCatalogApp(id)));
 
+// ---------- Personalizar: cursor do mouse e papel de parede ----------
+// Antes da primeira troca, guarda o que o usuário tinha, para "Voltar ao que eu tinha antes".
+const persoFile = () => path.join(app.getPath('userData'), 'personalizacao.json');
+const readPerso = () => { try { return JSON.parse(fs.readFileSync(persoFile(), 'utf8')); } catch { return {}; } };
+const writePerso = (p) => { try { fs.writeFileSync(persoFile(), JSON.stringify(p, null, 2)); } catch { /* sem espaço */ } };
+ipcMain.handle('perso:state', safe(async () => {
+  const [cur, wall] = await Promise.all([sys.listCursorSchemes(), sys.getWallpaper()]);
+  // Foto da seta de cada estilo (o próprio arquivo .cur do Windows), para mostrar na tela.
+  const toData = (f) => { try { return f && /\.(cur|ani)$/i.test(f) && fs.existsSync(f) ? 'data:image/x-icon;base64,' + fs.readFileSync(f).toString('base64') : null; } catch { return null; } };
+  for (const sc of cur.schemes) sc.preview = toData(sc.arrow);
+  const p = readPerso();
+  return { cursor: cur, wallpaper: wall, appliedWallpaper: p.appliedWallpaper || null, hasCursorBackup: !!p.cursorBackup, hasWallpaperBackup: !!p.wallpaperBackup };
+}));
+ipcMain.handle('perso:applyCursor', safe(async (key) => {
+  const p = readPerso();
+  if (!p.cursorBackup) { p.cursorBackup = await sys.readCursorState(); writePerso(p); }
+  await sys.applyCursorScheme(String(key));
+  return true;
+}));
+ipcMain.handle('perso:restoreCursor', safe(async () => {
+  const p = readPerso();
+  if (!p.cursorBackup) throw new Error('Não há cursor anterior guardado.');
+  await sys.writeCursorState(p.cursorBackup);
+  delete p.cursorBackup; writePerso(p);
+  return true;
+}));
+async function useWallpaper(file, applied) {
+  const p = readPerso();
+  if (!p.wallpaperBackup) {
+    // Guarda uma CÓPIA da imagem que está na tela (o Windows mantém uma em TranscodedWallpaper), não só o
+    // endereço: o arquivo original pode já ter sido apagado ou mudado de lugar.
+    const shown = path.join(process.env.APPDATA || '', 'Microsoft', 'Windows', 'Themes', 'TranscodedWallpaper');
+    const dir = path.join(app.getPath('userData'), 'papeis-de-parede');
+    fs.mkdirSync(dir, { recursive: true });
+    let backup = (await sys.getWallpaper()) || '';
+    try { if (fs.existsSync(shown)) { const copy = path.join(dir, 'anterior.jpg'); fs.copyFileSync(shown, copy); backup = copy; } } catch { /* fica o endereço */ }
+    p.wallpaperBackup = backup;
+  }
+  await sys.setWallpaper(file);
+  p.appliedWallpaper = applied;
+  writePerso(p);
+  return true;
+}
+// Papel de parede oficial (desenhado pelo próprio Leve na resolução da tela): chega como PNG.
+ipcMain.handle('perso:applyWallpaper', safe(async (id, dataUrl) => {
+  const m = String(dataUrl || '').match(/^data:image\/png;base64,([A-Za-z0-9+/=]+)$/);
+  if (!m) throw new Error('Imagem inválida.');
+  const dir = path.join(app.getPath('userData'), 'papeis-de-parede');
+  fs.mkdirSync(dir, { recursive: true });
+  const file = path.join(dir, String(id).replace(/[^\w-]/g, '') + '.png');
+  fs.writeFileSync(file, Buffer.from(m[1], 'base64'));
+  return useWallpaper(file, String(id));
+}));
+ipcMain.handle('perso:pickWallpaper', safe(async () => {
+  const r = await dialog.showOpenDialog(win, { title: 'Escolha uma imagem para o papel de parede', filters: [{ name: 'Imagens', extensions: ['jpg', 'jpeg', 'png', 'bmp', 'webp'] }], properties: ['openFile'] });
+  if (r.canceled || !r.filePaths[0]) return false;
+  return useWallpaper(r.filePaths[0], 'arquivo');
+}));
+ipcMain.handle('perso:restoreWallpaper', safe(async () => {
+  const p = readPerso();
+  if (!p.wallpaperBackup) throw new Error('Não há papel de parede anterior guardado.');
+  await sys.setWallpaper(p.wallpaperBackup);
+  delete p.wallpaperBackup; delete p.appliedWallpaper; writePerso(p);
+  return true;
+}));
+
 // Desinstalar um app da loja. Apps da família: fecha, desinstala sem perguntas e apaga as sobras
 // listadas no catálogo (configurações, cache de atualização). Outros: abre o desinstalador oficial.
 const LEFTOVER_ROOTS = ['APPDATA', 'LOCALAPPDATA', 'TEMP'];

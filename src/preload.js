@@ -13,6 +13,14 @@ contextBridge.exposeInMainWorld('leve', {
     remove: (item) => invoke('startup:remove', item)
   },
   relaunchAdmin: () => invoke('app:relaunchAdmin'),
+  perso: {
+    state: () => invoke('perso:state'),
+    applyCursor: (key) => invoke('perso:applyCursor', key),
+    restoreCursor: () => invoke('perso:restoreCursor'),
+    applyWallpaper: (id, dataUrl) => invoke('perso:applyWallpaper', id, dataUrl),
+    pickWallpaper: () => invoke('perso:pickWallpaper'),
+    restoreWallpaper: () => invoke('perso:restoreWallpaper')
+  },
   store: {
     catalog: (mode) => invoke('store:catalog', mode),
     prefs: () => invoke('store:prefs'),

@@ -33,6 +33,7 @@
           <button class="nav" data-page="explore"><i data-icon="explore"></i>Explorar</button>
           <button class="nav" data-page="library"><i data-icon="widgets"></i>Meus apps<span class="nav-count" id="countLibrary"></span></button>
           <button class="nav" data-page="saved"><i data-icon="bookmark"></i>Salvos<span class="nav-count" id="countSaved"></span></button>
+          <button class="nav" data-page="personalize"><i data-icon="palette"></i>Personalizar</button>
           <button class="nav" data-page="submit"><i data-icon="upload"></i>Enviar app</button>
         </nav>
         <p class="nav-label">Leve · Otimização</p>
@@ -115,6 +116,18 @@
         <section class="page" id="page-library">
           <div class="page-head"><h1>Meus apps</h1><p>Apps da loja instalados no seu PC. Abra tudo por aqui.</p></div>
           <div class="library-grid" id="libraryList"></div>
+        </section>
+
+        <section class="page" id="page-personalize">
+          <div class="page-head"><h1>Personalizar</h1><p>Deixe o Windows com a sua cara em um clique. Aplicar troca o anterior, e dá para voltar ao que você tinha antes.</p></div>
+          <div class="card perso-card">
+            <div class="card-head"><div><h2>Cursor do mouse</h2><p>Estilos que já vêm no Windows. Passe o mouse em cima para ver como fica.</p></div><button class="btn outline hidden" id="cursorRestore"><i data-icon="restore"></i>Voltar ao que eu tinha</button></div>
+            <div class="perso-grid" id="cursorGrid"></div>
+          </div>
+          <div class="card perso-card">
+            <div class="card-head"><div><h2>Papel de parede</h2><p>Oficiais da família Leve, feitos na resolução da sua tela. Ou use uma imagem sua.</p></div><button class="btn outline hidden" id="wallRestore"><i data-icon="restore"></i>Voltar ao que eu tinha</button></div>
+            <div class="perso-grid walls" id="wallGrid"></div>
+          </div>
         </section>
 
         <section class="page" id="page-saved">
@@ -388,5 +401,6 @@
   <script src="icons.js"></script>
   <script src="app.js"></script>
   <script src="store.js"></script>
+  <script src="personalize.js"></script>
 </body>
 </html>

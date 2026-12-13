@@ -500,6 +500,62 @@ async function uninstallQuiet(id) {
   return true;
 }
 
+// ---------- Personalização: cursor do mouse e papel de parede ----------
+// Ordem das partes do cursor num "esquema" do Windows.
+const CURSOR_PARTS = ['Arrow', 'Help', 'AppStarting', 'Wait', 'Crosshair', 'IBeam', 'NWPen', 'No', 'SizeNS', 'SizeWE', 'SizeNWSE', 'SizeNESW', 'SizeAll', 'UpArrow', 'Hand', 'Pin', 'Person'];
+const CURSOR_KEY = 'HKCU:\\Control Panel\\Cursors';
+const SPI_ADD = `Add-Type -Namespace LeveP -Name Spi -MemberDefinition '[DllImport("user32.dll", CharSet=CharSet.Unicode)] public static extern bool SystemParametersInfo(uint a, uint b, string c, uint d);'`;
+
+// Esquemas de cursor que vêm com o Windows (e os que o usuário salvou), com os arquivos de cada parte.
+async function listCursorSchemes() {
+  const script = `
+$out = @()
+foreach ($k in 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Control Panel\\Cursors\\Schemes', 'HKCU:\\Control Panel\\Cursors\\Schemes') {
+  $item = Get-Item -LiteralPath $k -ErrorAction SilentlyContinue
+  if (-not $item) { continue }
+  foreach ($n in $item.Property) { $out += [pscustomobject]@{ name = $n; files = [Environment]::ExpandEnvironmentVariables([string]$item.GetValue($n)) } }
+}
+$cur = (Get-ItemProperty -LiteralPath '${CURSOR_KEY}').'(default)'
+[pscustomobject]@{ current = $cur; arrow = [Environment]::ExpandEnvironmentVariables([string](Get-ItemProperty -LiteralPath '${CURSOR_KEY}').Arrow); schemes = $out } | ConvertTo-Json -Compress -Depth 4`;
+  const r = await runPSJson(script);
+  const schemes = asArray(r && r.schemes).map((x) => ({ name: String(x.name).replace(/\)$/, '').replace(/XL$/, 'XL'), key: x.name, arrow: String(x.files || '').split(',')[0] || '' }));
+  return { current: (r && r.current) || '', arrow: (r && r.arrow) || '', schemes };
+}
+// Foto do cursor atual (todas as partes), para dar para voltar depois.
+async function readCursorState() {
+  const r = await runPSJson(`$p = Get-ItemProperty -LiteralPath '${CURSOR_KEY}'; $o = @{ '(default)' = $p.'(default)' }; foreach ($n in '${CURSOR_PARTS.join("','")}') { $o[$n] = $p.$n }; $o | ConvertTo-Json -Compress`);
+  return r || {};
+}
+async function writeCursorState(state) {
+  const sets = Object.entries(state || {}).filter(([k]) => k === '(default)' || CURSOR_PARTS.includes(k))
+    .map(([k, v]) => `Set-ItemProperty -LiteralPath '${CURSOR_KEY}' -Name ${psStr(k)} -Value ${psStr(v == null ? '' : v)}`).join('; ');
+  const { out } = await runPS(`try { ${sets}; ${SPI_ADD}; [LeveP.Spi]::SystemParametersInfo(0x57, 0, $null, 3) | Out-Null; 'ok' } catch { 'erro' }`);
+  if (!out.includes('ok')) throw new Error('O Windows não aceitou a troca do cursor.');
+  return true;
+}
+// Aplica um esquema pelo nome (os arquivos vêm do registro, nunca da tela).
+async function applyCursorScheme(key) {
+  const { schemes } = await listCursorSchemes();
+  const r = await runPSJson(`$v = $null; foreach ($k in 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Control Panel\\Cursors\\Schemes', 'HKCU:\\Control Panel\\Cursors\\Schemes') { $i = Get-Item -LiteralPath $k -ErrorAction SilentlyContinue; if ($i -and ($i.Property -contains ${psStr(key)})) { $v = [string]$i.GetValue(${psStr(key)}) } }; [pscustomobject]@{ v = $v } | ConvertTo-Json -Compress`);
+  if (!schemes.some((x) => x.key === key) || !r || !r.v) throw new Error('Esse estilo de cursor não existe neste PC.');
+  const files = String(r.v).split(',');
+  const state = { '(default)': key };
+  CURSOR_PARTS.forEach((p, i) => { state[p] = files[i] || ''; });
+  return writeCursorState(state);
+}
+
+// Papel de parede atual e troca.
+async function getWallpaper() {
+  const { out } = await runPS(`(Get-ItemProperty -LiteralPath 'HKCU:\\Control Panel\\Desktop').WallPaper`);
+  return out.trim();
+}
+async function setWallpaper(file) {
+  if (!file || !fs.existsSync(file)) throw new Error('Imagem não encontrada.');
+  const { out } = await runPS(`try { ${SPI_ADD}; if ([LeveP.Spi]::SystemParametersInfo(0x14, 0, ${psStr(file)}, 3)) { 'ok' } else { 'erro' } } catch { 'erro' }`);
+  if (!out.includes('ok')) throw new Error('O Windows não aceitou o papel de parede.');
+  return true;
+}
+
 // ---------- Abrir apps pelo launcher ----------
 // Usa a lista de apps do menu Iniciar (serve para .exe e para apps da Microsoft Store).
 async function listStartApps() {
@@ -568,5 +624,6 @@ module.exports = {
   listStartApps, launchStartApp, createDesktopShortcut,
   listApps, closeApp, closeAppElevated,
   listStartup, setStartup, addStartup, removeStartup,
-  listPrograms, uninstallProgram, uninstallQuiet
+  listPrograms, uninstallProgram, uninstallQuiet,
+  listCursorSchemes, readCursorState, writeCursorState, applyCursorScheme, getWallpaper, setWallpaper
 };

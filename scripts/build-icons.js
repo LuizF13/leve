@@ -36,6 +36,8 @@ const WANT = {
   taskbar: 'monitor-linear',
   wallpaper: 'gallery-wide-linear',
   palette: 'pallete-2-linear',
+  cursor: 'cursor-linear',
+  restore: 'restart-linear',
   music: 'music-note-2-linear',
   bookmark: 'bookmark-linear',
   bookmarkFill: 'bookmark-bold',
