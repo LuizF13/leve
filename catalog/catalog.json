@@ -87,7 +87,8 @@
       "virustotal": {
         "link": "https://www.virustotal.com/gui/file/eafe915b3ace7b13c57707e4a76999ee6312d523f22f3f237f5b0f753328e4b6",
         "checked": false
-      }
+      },
+      "process": "Leve"
     },
     {
       "id": "ilha",
@@ -138,7 +139,11 @@
       "virustotal": {
         "link": "https://www.virustotal.com/gui/file/1b6861038f6e45daa9ebfd85aa4b32acc0fc579d24ec85a9b53ccdad3960ff02",
         "checked": false
-      }
+      },
+      "process": "Ilha",
+      "silentArgs": [
+        "/S"
+      ]
     },
     {
       "id": "barra",
@@ -189,7 +194,11 @@
       "virustotal": {
         "link": "https://www.virustotal.com/gui/file/b9a9f5069737ed3a9118f1f8fb9cfc49ff5b3339d01d6126eaec61d298168354",
         "checked": false
-      }
+      },
+      "process": "Barra",
+      "silentArgs": [
+        "/S"
+      ]
     },
     {
       "id": "windhawk",
@@ -240,7 +249,8 @@
       "virustotal": {
         "link": "https://www.virustotal.com/gui/file/5116cc1703384aac88b8d7a3b57f172aea5da32b6df7355fb2f8247d23813c8f",
         "checked": false
-      }
+      },
+      "process": "windhawk"
     },
     {
       "id": "lively",
@@ -291,7 +301,8 @@
       "virustotal": {
         "link": "https://www.virustotal.com/gui/file/98f4e96bb8e2c416384eeaf48016eadaea9dce8263b8d212052775ebcf2d7e34",
         "checked": false
-      }
+      },
+      "process": "Lively"
     },
     {
       "id": "translucenttb",
@@ -341,7 +352,8 @@
       "virustotal": {
         "link": "https://www.virustotal.com/gui/file/3d89c83636f5d8ac127b7dd754686957bf86dbf3dbd5d12cb3021d7d7d768d41",
         "checked": false
-      }
+      },
+      "process": "TranslucentTB"
     },
     {
       "id": "powertoys",
@@ -392,7 +404,8 @@
       "virustotal": {
         "link": "https://www.virustotal.com/gui/file/5b65a6711d21b3ad6b44d84fe7944e1b9cd605d95f4c1533049465d31431884f",
         "checked": false
-      }
+      },
+      "process": "PowerToys"
     },
     {
       "id": "flowlauncher",
@@ -443,7 +456,8 @@
       "virustotal": {
         "link": "https://www.virustotal.com/gui/file/0e7b4ea82192702a98a10f8ec257c3830f6591b80517d291a83854c0df54fc20",
         "checked": false
-      }
+      },
+      "process": "Flow.Launcher"
     },
     {
       "id": "rainmeter",
@@ -494,7 +508,8 @@
       "virustotal": {
         "link": "https://www.virustotal.com/gui/file/de6e010f8c28882bc28dcd8f319c899f34dfddec51e1e4dd4e7a23f68ebfe14d",
         "checked": false
-      }
+      },
+      "process": "Rainmeter"
     },
     {
       "id": "spicetify",
