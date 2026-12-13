@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-12-13T05:31:01.823Z",
+  "updated": "2026-12-13T13:30:48.479Z",
   "categories": [
     {
       "id": "ilha",
@@ -71,10 +71,10 @@
         "owner": "LuizF13",
         "ownerType": "User",
         "archived": false,
-        "pushed": "2026-12-13T00:00:05Z"
+        "pushed": "2026-12-13T05:31:27Z"
       },
       "stats": {
-        "downloads": 12
+        "downloads": 16
       },
       "latest": {
         "version": "1.4.1",
@@ -133,7 +133,7 @@
         "pushed": "2026-12-13T05:27:27Z"
       },
       "stats": {
-        "downloads": 12
+        "downloads": 14
       },
       "virustotal": {
         "link": "https://www.virustotal.com/gui/file/1b6861038f6e45daa9ebfd85aa4b32acc0fc579d24ec85a9b53ccdad3960ff02",
@@ -176,7 +176,7 @@
         "pushed": "2026-12-13T05:25:37Z"
       },
       "stats": {
-        "downloads": 2
+        "downloads": 5
       },
       "latest": {
         "version": "1.0.1",
@@ -218,7 +218,7 @@
       "detect": "^Windhawk",
       "issue": null,
       "repoInfo": {
-        "stars": 10481,
+        "stars": 10488,
         "license": "GPL-3.0",
         "owner": "ramensoftware",
         "ownerType": "Organization",
@@ -227,7 +227,7 @@
       },
       "iconFallback": "https://github.com/ramensoftware.png?size=128",
       "stats": {
-        "downloads": 8469285
+        "downloads": 8482111
       },
       "latest": {
         "version": "1.7.3",
@@ -269,7 +269,7 @@
       "detect": "^Lively Wallpaper",
       "issue": null,
       "repoInfo": {
-        "stars": 20439,
+        "stars": 20446,
         "license": "GPL-3.0",
         "owner": "lively-community",
         "ownerType": "Organization",
@@ -278,7 +278,7 @@
       },
       "iconFallback": "https://github.com/lively-community.png?size=128",
       "stats": {
-        "downloads": 18278355
+        "downloads": 18285922
       },
       "latest": {
         "version": "2.2.1.0",
@@ -319,7 +319,7 @@
       "detect": "^TranslucentTB",
       "issue": null,
       "repoInfo": {
-        "stars": 21168,
+        "stars": 21176,
         "license": "GPL-3.0",
         "owner": "TranslucentTB",
         "ownerType": "Organization",
@@ -328,7 +328,7 @@
       },
       "iconFallback": "https://github.com/TranslucentTB.png?size=128",
       "stats": {
-        "downloads": 56358489
+        "downloads": 56391182
       },
       "latest": {
         "version": "2026.4",
@@ -370,16 +370,16 @@
       "detect": "^PowerToys",
       "issue": null,
       "repoInfo": {
-        "stars": 142164,
+        "stars": 142183,
         "license": "MIT",
         "owner": "microsoft",
         "ownerType": "Organization",
         "archived": false,
-        "pushed": "2026-12-12T22:21:46Z"
+        "pushed": "2026-12-13T09:08:33Z"
       },
       "iconFallback": "https://github.com/microsoft.png?size=128",
       "stats": {
-        "downloads": 34530628
+        "downloads": 34588930
       },
       "latest": {
         "version": "0.102.3290",
@@ -421,7 +421,7 @@
       "detect": "^Flow Launcher",
       "issue": null,
       "repoInfo": {
-        "stars": 16274,
+        "stars": 16286,
         "license": "MIT",
         "owner": "Flow-Launcher",
         "ownerType": "Organization",
@@ -430,7 +430,7 @@
       },
       "iconFallback": "https://github.com/Flow-Launcher.png?size=128",
       "stats": {
-        "downloads": 1192162
+        "downloads": 1192932
       },
       "latest": {
         "version": "2.1.4",
@@ -472,7 +472,7 @@
       "detect": "^Rainmeter",
       "issue": null,
       "repoInfo": {
-        "stars": 6230,
+        "stars": 6232,
         "license": "GPL-2.0",
         "owner": "rainmeter",
         "ownerType": "Organization",
@@ -481,7 +481,7 @@
       },
       "iconFallback": "https://github.com/rainmeter.png?size=128",
       "stats": {
-        "downloads": 67924372
+        "downloads": 67961196
       },
       "latest": {
         "version": "4.5.28.3936",
@@ -539,7 +539,7 @@
         "note": "Feche o Spotify antes de rodar. O Spicetify pede para NÃO rodar como administrador, e o Leve já abre sem administrador."
       },
       "repoInfo": {
-        "stars": 25873,
+        "stars": 25879,
         "license": "LGPL-2.1",
         "owner": "spicetify",
         "ownerType": "Organization",
@@ -548,7 +548,7 @@
       },
       "iconFallback": "https://github.com/spicetify.png?size=128",
       "stats": {
-        "downloads": 2043320
+        "downloads": 2049023
       },
       "latest": {
         "version": "2.46.7",
