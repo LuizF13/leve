@@ -1,0 +1,9 @@
+Logos dos apps da loja (cada um pertence ao seu dono; usados só para identificar o app na lista).
+Baixados das fontes oficiais em 13/12/2026 e reduzidos para 128 px:
+- windhawk.png       github.com/ramensoftware/windhawk  (src/windhawk-vscode/assets/main-icon.png)
+- lively.png         github.com/rocksdanister/lively    (assets/icons/appicon_538.png)
+- translucenttb.png  github.com/TranslucentTB           (avatar da organização)
+- powertoys.png      github.com/microsoft/PowerToys     (installer/PowerToysSetupVNext/Images/logo.png)
+- flowlauncher.png   github.com/Flow-Launcher/Flow.Launcher (Flow.Launcher/Images/app.png)
+- rainmeter.png      github.com/rainmeter               (avatar da organização)
+- spicetify.png      github.com/spicetify               (avatar da organização)

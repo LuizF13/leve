@@ -159,7 +159,7 @@
         "mods",
         "personalização"
       ],
-      "icon": "",
+      "icon": "https://raw.githubusercontent.com/LuizF13/leve/main/catalog/icons/windhawk.png",
       "screenshots": [],
       "openSource": true,
       "license": "GPL-3.0",
@@ -211,7 +211,7 @@
         "animado",
         "personalização"
       ],
-      "icon": "",
+      "icon": "https://raw.githubusercontent.com/LuizF13/leve/main/catalog/icons/lively.png",
       "screenshots": [],
       "openSource": true,
       "license": "GPL-3.0",
@@ -262,7 +262,7 @@
         "transparente",
         "personalização"
       ],
-      "icon": "",
+      "icon": "https://raw.githubusercontent.com/LuizF13/leve/main/catalog/icons/translucenttb.png",
       "screenshots": [],
       "openSource": true,
       "license": "GPL-3.0",
@@ -314,7 +314,7 @@
         "atalhos",
         "microsoft"
       ],
-      "icon": "",
+      "icon": "https://raw.githubusercontent.com/LuizF13/leve/main/catalog/icons/powertoys.png",
       "screenshots": [],
       "openSource": true,
       "license": "MIT",
@@ -366,7 +366,7 @@
         "teclado",
         "produtividade"
       ],
-      "icon": "",
+      "icon": "https://raw.githubusercontent.com/LuizF13/leve/main/catalog/icons/flowlauncher.png",
       "screenshots": [],
       "openSource": true,
       "license": "MIT",
@@ -418,7 +418,7 @@
         "temas",
         "personalização"
       ],
-      "icon": "",
+      "icon": "https://raw.githubusercontent.com/LuizF13/leve/main/catalog/icons/rainmeter.png",
       "screenshots": [],
       "openSource": true,
       "license": "GPL-2.0",
@@ -471,7 +471,7 @@
         "música",
         "personalização"
       ],
-      "icon": "",
+      "icon": "https://raw.githubusercontent.com/LuizF13/leve/main/catalog/icons/spicetify.png",
       "screenshots": [],
       "openSource": true,
       "license": "LGPL-2.1",
