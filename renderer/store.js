@@ -33,7 +33,7 @@ function fmtCount(n) {
   return String(n);
 }
 const plural = (n) => (n === 1 ? '1 app' : `${n} apps`);
-const fmtDate = (d) => (d ? new Date(d).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' }) : '');
+const fmtDate = (d) => (d ? new Date(d).toLocaleDateString(window.I18N ? I18N.current() : 'pt-BR', { day: '2-digit', month: 'short', year: 'numeric' }) : '');
 
 // Aberto agora? Compara o nome do programa (campo "process" do catálogo, ou o nome do app sem espaços)
 // com a lista de programas rodando.
@@ -442,7 +442,22 @@ $$('#loaderSel button').forEach((b) => b.addEventListener('click', async () => {
 }));
 if (window.__leveLoaderMono) $('#aiLoader').classList.add('mono');
 
+// Idioma: bandeirinhas (só os idiomas 100% traduzidos).
+function paintLangs() {
+  const cur = S.prefs.lang || 'auto';
+  const sys = I18N.pick('auto');
+  $('#langFlags').innerHTML = `<button class="flag${cur === 'auto' ? ' active' : ''}" data-lang="auto"><span class="fl">${I18N.flags[(I18N.langs().find((l) => l.id === sys) || {}).flag] || ''}</span><span>${t('Automático')}</span></button>` +
+    I18N.langs().map((l) => `<button class="flag${cur === l.id ? ' active' : ''}" data-lang="${l.id}"><span class="fl">${I18N.flags[l.flag]}</span><span data-no-i18n>${l.name}</span></button>`).join('');
+}
+$('#langFlags').addEventListener('click', async (e) => {
+  const b = e.target.closest('[data-lang]');
+  if (!b) return;
+  await savePref({ lang: b.dataset.lang });
+  I18N.apply(S.prefs.lang);
+  paintLangs();
+});
 async function renderSettings() {
+  paintLangs();
   applyWindowStyle(S.prefs.windowStyle);
   applyTheme(S.prefs.theme);
   applyLoaderColor(S.prefs.loaderColor);
@@ -588,6 +603,7 @@ window.startStore = async () => {
   const [prefs, saved] = await Promise.all([leve.store.prefs(), leve.store.saved()]);
   S.prefs = prefs.ok ? prefs.data : {};
   S.saved = saved.ok ? saved.data : [];
+  I18N.apply(S.prefs.lang || 'auto'); // idioma
   applyWindowStyle(S.prefs.windowStyle);
   applyTheme(S.prefs.theme);
   applyLoaderColor(S.prefs.loaderColor);

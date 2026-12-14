@@ -176,9 +176,9 @@ ipcMain.handle('startup:list', safe(() => sys.listStartup()));
 ipcMain.handle('startup:set', safe((item, enable) => sys.setStartup(item, enable)));
 ipcMain.handle('startup:add', safe(async () => {
   const r = await dialog.showOpenDialog(win, {
-    title: 'Escolha o programa que vai abrir junto com o Windows',
+    title: L.t('Escolha o programa que vai abrir junto com o Windows'),
     defaultPath: process.env.ProgramFiles || 'C:\\Program Files',
-    filters: [{ name: 'Programas', extensions: ['exe'] }],
+    filters: [{ name: L.t('Programas'), extensions: ['exe'] }],
     properties: ['openFile']
   });
   if (r.canceled || !r.filePaths[0]) return { canceled: true };
@@ -195,7 +195,9 @@ ipcMain.handle('store:setPrefs', safe((patch) => {
   if (patch.windowStyle === 'mac' || patch.windowStyle === 'windows') clean.windowStyle = patch.windowStyle;
   if (['light', 'dark', 'system'].includes(patch.theme)) { clean.theme = patch.theme; nativeTheme.themeSource = patch.theme; }
   if (['leve', 'random', 'theme'].includes(patch.loaderColor)) clean.loaderColor = patch.loaderColor;
+  if (['auto', 'pt-BR', 'en', 'es', 'fr', 'de', 'it'].includes(patch.lang)) clean.lang = patch.lang;
   const prefs = store.setPrefs(clean);
+  if (clean.lang) { L.set(prefs.lang); if (tray) { tray.destroy(); tray = null; } } // menu da bandeja no idioma novo
   applyTray(prefs.tray);
   return prefs;
 }));
@@ -236,10 +238,10 @@ function applyTray(enabled) {
     tray = new Tray(nativeImage.createFromPath(path.join(__dirname, '..', 'build', 'icon.png')).resize({ width: 16, height: 16 }));
     tray.setToolTip('Leve');
     tray.setContextMenu(Menu.buildFromTemplate([
-      { label: 'Abrir o Leve', click: showWindow },
-      { label: 'Avisos', click: () => { showWindow(); send('open-page', 'notices'); } },
+      { label: L.t('Abrir o Leve'), click: showWindow },
+      { label: L.t('Avisos'), click: () => { showWindow(); send('open-page', 'notices'); } },
       { type: 'separator' },
-      { label: 'Sair', click: () => { quitting = true; app.quit(); } }
+      { label: L.t('Sair'), click: () => { quitting = true; app.quit(); } }
     ]));
     tray.on('click', showWindow);
   } else if (!enabled && tray) {
@@ -334,7 +336,7 @@ ipcMain.handle('perso:applyWallpaper', safe(async (id, dataUrl) => {
   return useWallpaper(file, String(id));
 }));
 ipcMain.handle('perso:pickWallpaper', safe(async () => {
-  const r = await dialog.showOpenDialog(win, { title: 'Escolha uma imagem para o papel de parede', filters: [{ name: 'Imagens', extensions: ['jpg', 'jpeg', 'png', 'bmp', 'webp'] }], properties: ['openFile'] });
+  const r = await dialog.showOpenDialog(win, { title: L.t('Escolha uma imagem para o papel de parede'), filters: [{ name: L.t('Imagens'), extensions: ['jpg', 'jpeg', 'png', 'bmp', 'webp'] }], properties: ['openFile'] });
   if (r.canceled || !r.filePaths[0]) return false;
   return useWallpaper(r.filePaths[0], 'arquivo');
 }));
@@ -416,13 +418,14 @@ ipcMain.handle('store:install', safe(async (id) => {
 ipcMain.handle('store:saveWave', safe(async (id) => {
   const entry = store.findApp(String(id));
   if (!entry) throw new Error('App não encontrado na loja.');
-  const r = await dialog.showSaveDialog(win, { title: 'Salvar atalho .wave', defaultPath: path.join(app.getPath('desktop'), `${entry.name}.wave`), filters: [{ name: 'Atalho da loja do Leve', extensions: ['wave'] }] });
+  const r = await dialog.showSaveDialog(win, { title: L.t('Salvar atalho .wave'), defaultPath: path.join(app.getPath('desktop'), `${entry.name}.wave`), filters: [{ name: 'Atalho da loja do Leve', extensions: ['wave'] }] });
   if (r.canceled || !r.filePath) return { canceled: true };
   store.writeWave(r.filePath, entry);
   return { path: r.filePath };
 }));
 // Apoiar o projeto / suporte (dados do apoio.json do site, iguais aos da Ilha).
 const support = require('./support');
+const L = require('./lang');
 ipcMain.handle('support:get', safe(() => support.get().then((s) => ({ pix: s.pix, links: s.links, support: s.support }))));
 ipcMain.handle('support:mail', safe((to) => { if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(to))) throw new Error('E-mail inválido.'); shell.openExternal('mailto:' + to + '?subject=' + encodeURIComponent('Leve ' + app.getVersion())); return true; }));
 ipcMain.handle('clip:write', safe((t) => { clipboard.writeText(String(t || '')); return true; }));
@@ -475,7 +478,7 @@ function setupUpdater() {
   updater.on('download-progress', (p) => setUpd({ state: 'downloading', percent: Math.round(p.percent) }));
   updater.on('update-downloaded', (i) => {
     setUpd({ state: 'ready', version: i.version });
-    notify(`Leve ${i.version} está pronto`, 'Reinicie o Leve para usar a versão nova.', () => send('open-page', 'about'));
+    notify(L.t('Leve {1} está pronto', i.version), L.t('Reinicie o Leve para usar a versão nova.'), () => send('open-page', 'about'));
   });
   updater.on('error', () => setUpd({ state: 'error' }));
   const check = () => updater.checkForUpdates().catch(() => setUpd({ state: 'error' }));
@@ -493,6 +496,7 @@ ipcMain.on('update:install', () => { if (updater) { quitting = true; updater.qui
 app.whenReady().then(async () => {
   sys.setDataDir(app.getPath('userData'));
   store.setDataDir(app.getPath('userData'));
+  L.set(store.getPrefs().lang || 'auto');
   const startWave = waveFromArgs(process.argv);
   if (startWave) openWave(startWave);
   applyTray(store.getPrefs().tray);
