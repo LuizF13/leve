@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-12-14T07:59:02.149Z",
+  "updated": "2026-12-15T10:06:53.045Z",
   "categories": [
     {
       "id": "ilha",
@@ -66,21 +66,21 @@
         "owner": "LuizF13",
         "ownerType": "User",
         "archived": false,
-        "pushed": "2026-12-13T22:34:38Z"
+        "pushed": "2026-12-14T18:05:18Z"
       },
       "stats": {
-        "downloads": 24
+        "downloads": 27
       },
       "latest": {
-        "version": "1.4.5",
-        "published": "2026-12-13T22:35:25Z",
-        "assetName": "Leve-Setup-1.4.5.exe",
-        "url": "https://github.com/LuizF13/leve/releases/download/v1.4.5/Leve-Setup-1.4.5.exe",
-        "size": 122050308,
-        "sha256": "046e7d6896007ab3d28c4cc89b8658722e65c1deddc34d61283cf8ebe9bb4934"
+        "version": "1.4.7",
+        "published": "2026-12-14T18:05:51Z",
+        "assetName": "Leve-Setup-1.4.7.exe",
+        "url": "https://github.com/LuizF13/leve/releases/download/v1.4.7/Leve-Setup-1.4.7.exe",
+        "size": 122087851,
+        "sha256": "4d46450dc10f4319bfe55497a54584f815a42c15d3fbac01a6e295705f7fe44b"
       },
       "virustotal": {
-        "link": "https://www.virustotal.com/gui/file/046e7d6896007ab3d28c4cc89b8658722e65c1deddc34d61283cf8ebe9bb4934",
+        "link": "https://www.virustotal.com/gui/file/4d46450dc10f4319bfe55497a54584f815a42c15d3fbac01a6e295705f7fe44b",
         "checked": false
       },
       "process": "Leve"
@@ -113,12 +113,12 @@
       "detect": "^Ilha( |$)",
       "issue": null,
       "latest": {
-        "version": "1.1.15",
-        "published": "2026-12-13T22:35:15Z",
-        "assetName": "Ilha-Setup-1.1.15.exe",
-        "url": "https://github.com/LuizF13/ilha/releases/download/v1.1.15/Ilha-Setup-1.1.15.exe",
-        "size": 122076741,
-        "sha256": "30cc7d36238fef4ffc8af2133dd51b1d1225f368977d669b8df7b57a3b959b7d"
+        "version": "1.1.18",
+        "published": "2026-12-14T18:09:48Z",
+        "assetName": "Ilha-Setup-1.1.18.exe",
+        "url": "https://github.com/LuizF13/ilha/releases/download/v1.1.18/Ilha-Setup-1.1.18.exe",
+        "size": 122123602,
+        "sha256": "b1e4c0e2248c53104c59f23581a032dd66c5c00020c6fc7725846ec4e22cfa5c"
       },
       "repoInfo": {
         "stars": 1,
@@ -126,13 +126,13 @@
         "owner": "LuizF13",
         "ownerType": "User",
         "archived": false,
-        "pushed": "2026-12-13T22:34:44Z"
+        "pushed": "2026-12-14T18:09:11Z"
       },
       "stats": {
-        "downloads": 33
+        "downloads": 39
       },
       "virustotal": {
-        "link": "https://www.virustotal.com/gui/file/30cc7d36238fef4ffc8af2133dd51b1d1225f368977d669b8df7b57a3b959b7d",
+        "link": "https://www.virustotal.com/gui/file/b1e4c0e2248c53104c59f23581a032dd66c5c00020c6fc7725846ec4e22cfa5c",
         "checked": false
       },
       "process": "Ilha",
@@ -171,7 +171,7 @@
       "detect": "^Windhawk",
       "issue": null,
       "repoInfo": {
-        "stars": 10508,
+        "stars": 10542,
         "license": "GPL-3.0",
         "owner": "ramensoftware",
         "ownerType": "Organization",
@@ -180,7 +180,7 @@
       },
       "iconFallback": "https://github.com/ramensoftware.png?size=128",
       "stats": {
-        "downloads": 8500169
+        "downloads": 8528820
       },
       "latest": {
         "version": "1.7.3",
@@ -223,7 +223,7 @@
       "detect": "^Lively Wallpaper",
       "issue": null,
       "repoInfo": {
-        "stars": 20453,
+        "stars": 20474,
         "license": "GPL-3.0",
         "owner": "lively-community",
         "ownerType": "Organization",
@@ -232,7 +232,7 @@
       },
       "iconFallback": "https://github.com/lively-community.png?size=128",
       "stats": {
-        "downloads": 18295174
+        "downloads": 18309610
       },
       "latest": {
         "version": "2.2.1.0",
@@ -274,7 +274,7 @@
       "detect": "^TranslucentTB",
       "issue": null,
       "repoInfo": {
-        "stars": 21183,
+        "stars": 21192,
         "license": "GPL-3.0",
         "owner": "TranslucentTB",
         "ownerType": "Organization",
@@ -283,7 +283,7 @@
       },
       "iconFallback": "https://github.com/TranslucentTB.png?size=128",
       "stats": {
-        "downloads": 56434968
+        "downloads": 56499189
       },
       "latest": {
         "version": "2026.4",
@@ -326,16 +326,16 @@
       "detect": "^PowerToys",
       "issue": null,
       "repoInfo": {
-        "stars": 142236,
+        "stars": 142286,
         "license": "MIT",
         "owner": "microsoft",
         "ownerType": "Organization",
         "archived": false,
-        "pushed": "2026-12-14T02:06:36Z"
+        "pushed": "2026-12-15T09:45:15Z"
       },
       "iconFallback": "https://github.com/microsoft.png?size=128",
       "stats": {
-        "downloads": 34675168
+        "downloads": 32704349
       },
       "latest": {
         "version": "0.102.3290",
@@ -378,7 +378,7 @@
       "detect": "^Flow Launcher",
       "issue": null,
       "repoInfo": {
-        "stars": 16294,
+        "stars": 16310,
         "license": "MIT",
         "owner": "Flow-Launcher",
         "ownerType": "Organization",
@@ -387,7 +387,7 @@
       },
       "iconFallback": "https://github.com/Flow-Launcher.png?size=128",
       "stats": {
-        "downloads": 1194040
+        "downloads": 1195640
       },
       "latest": {
         "version": "2.1.4",
@@ -430,16 +430,16 @@
       "detect": "^Rainmeter",
       "issue": null,
       "repoInfo": {
-        "stars": 6232,
+        "stars": 6236,
         "license": "GPL-2.0",
         "owner": "rainmeter",
         "ownerType": "Organization",
         "archived": false,
-        "pushed": "2026-12-13T22:01:13Z"
+        "pushed": "2026-12-14T22:30:38Z"
       },
       "iconFallback": "https://github.com/rainmeter.png?size=128",
       "stats": {
-        "downloads": 68002680
+        "downloads": 67181467
       },
       "latest": {
         "version": "4.5.28.3936",
@@ -498,7 +498,7 @@
         "note": "Feche o Spotify antes de rodar. O Spicetify pede para NÃO rodar como administrador, e o Leve já abre sem administrador."
       },
       "repoInfo": {
-        "stars": 25886,
+        "stars": 25901,
         "license": "LGPL-2.1",
         "owner": "spicetify",
         "ownerType": "Organization",
@@ -507,7 +507,7 @@
       },
       "iconFallback": "https://github.com/spicetify.png?size=128",
       "stats": {
-        "downloads": 2057368
+        "downloads": 2067806
       },
       "latest": {
         "version": "2.46.7",
