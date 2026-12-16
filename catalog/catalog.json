@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-12-16T05:58:18.432Z",
+  "updated": "2026-12-16T17:17:14.402Z",
   "categories": [
     {
       "id": "ilha",
@@ -66,7 +66,7 @@
         "owner": "LuizF13",
         "ownerType": "User",
         "archived": false,
-        "pushed": "2026-12-15T10:06:54Z"
+        "pushed": "2026-12-16T05:58:19Z"
       },
       "stats": {
         "downloads": 27
@@ -171,7 +171,7 @@
       "detect": "^Windhawk",
       "issue": null,
       "repoInfo": {
-        "stars": 10573,
+        "stars": 10583,
         "license": "GPL-3.0",
         "owner": "ramensoftware",
         "ownerType": "Organization",
@@ -180,7 +180,7 @@
       },
       "iconFallback": "https://github.com/ramensoftware.png?size=128",
       "stats": {
-        "downloads": 8551184
+        "downloads": 8565115
       },
       "latest": {
         "version": "1.7.3",
@@ -223,7 +223,7 @@
       "detect": "^Lively Wallpaper",
       "issue": null,
       "repoInfo": {
-        "stars": 20481,
+        "stars": 20493,
         "license": "GPL-3.0",
         "owner": "lively-community",
         "ownerType": "Organization",
@@ -232,7 +232,7 @@
       },
       "iconFallback": "https://github.com/lively-community.png?size=128",
       "stats": {
-        "downloads": 18319963
+        "downloads": 18327720
       },
       "latest": {
         "version": "2.2.1.0",
@@ -274,7 +274,7 @@
       "detect": "^TranslucentTB",
       "issue": null,
       "repoInfo": {
-        "stars": 21201,
+        "stars": 21208,
         "license": "GPL-3.0",
         "owner": "TranslucentTB",
         "ownerType": "Organization",
@@ -283,7 +283,7 @@
       },
       "iconFallback": "https://github.com/TranslucentTB.png?size=128",
       "stats": {
-        "downloads": 56548941
+        "downloads": 56578781
       },
       "latest": {
         "version": "2026.4",
@@ -326,16 +326,16 @@
       "detect": "^PowerToys",
       "issue": null,
       "repoInfo": {
-        "stars": 142361,
+        "stars": 142412,
         "license": "MIT",
         "owner": "microsoft",
         "ownerType": "Organization",
         "archived": false,
-        "pushed": "2026-12-16T04:13:54Z"
+        "pushed": "2026-12-16T16:54:27Z"
       },
       "iconFallback": "https://github.com/microsoft.png?size=128",
       "stats": {
-        "downloads": 32801114
+        "downloads": 32343641
       },
       "latest": {
         "version": "0.102.3290",
@@ -378,7 +378,7 @@
       "detect": "^Flow Launcher",
       "issue": null,
       "repoInfo": {
-        "stars": 16323,
+        "stars": 16324,
         "license": "MIT",
         "owner": "Flow-Launcher",
         "ownerType": "Organization",
@@ -387,7 +387,7 @@
       },
       "iconFallback": "https://github.com/Flow-Launcher.png?size=128",
       "stats": {
-        "downloads": 1196942
+        "downloads": 1197837
       },
       "latest": {
         "version": "2.1.4",
@@ -435,22 +435,22 @@
         "owner": "rainmeter",
         "ownerType": "Organization",
         "archived": false,
-        "pushed": "2026-12-16T00:46:02Z"
+        "pushed": "2026-12-16T15:48:36Z"
       },
       "iconFallback": "https://github.com/rainmeter.png?size=128",
       "stats": {
-        "downloads": 67239280
+        "downloads": 67162487
       },
       "latest": {
-        "version": "4.5.28.3936",
-        "published": "2026-10-12T18:41:52Z",
-        "assetName": "Rainmeter-4.5.28.exe",
-        "url": "https://github.com/rainmeter/rainmeter/releases/download/v4.5.28.3936/Rainmeter-4.5.28.exe",
-        "size": 2634752,
-        "sha256": "de6e010f8c28882bc28dcd8f319c899f34dfddec51e1e4dd4e7a23f68ebfe14d"
+        "version": "5.0.0.5385",
+        "published": "2026-12-16T15:41:14Z",
+        "assetName": "Rainmeter-5.0.exe",
+        "url": "https://github.com/rainmeter/rainmeter/releases/download/v5.0.0.5385/Rainmeter-5.0.exe",
+        "size": 1591896,
+        "sha256": "2282294f775ee9c3f26ff9f4dc0ff155e795011c0b52569d6e1fa50ba52bd1ec"
       },
       "virustotal": {
-        "link": "https://www.virustotal.com/gui/file/de6e010f8c28882bc28dcd8f319c899f34dfddec51e1e4dd4e7a23f68ebfe14d",
+        "link": "https://www.virustotal.com/gui/file/2282294f775ee9c3f26ff9f4dc0ff155e795011c0b52569d6e1fa50ba52bd1ec",
         "checked": false
       },
       "process": "Rainmeter"
@@ -498,7 +498,7 @@
         "note": "Feche o Spotify antes de rodar. O Spicetify pede para NÃO rodar como administrador, e o Leve já abre sem administrador."
       },
       "repoInfo": {
-        "stars": 25905,
+        "stars": 25911,
         "license": "LGPL-2.1",
         "owner": "spicetify",
         "ownerType": "Organization",
@@ -507,7 +507,7 @@
       },
       "iconFallback": "https://github.com/spicetify.png?size=128",
       "stats": {
-        "downloads": 2076336
+        "downloads": 2080526
       },
       "latest": {
         "version": "2.46.7",
