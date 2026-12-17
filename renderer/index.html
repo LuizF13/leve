@@ -20,6 +20,7 @@
 
       <div class="brand">
         <img src="logo.png" alt="" />
+        <svg class="season-hat" viewBox="0 0 30 24" aria-hidden="true"><path d="M3 19 C6 9 13 3 22 4 C25 4.5 27 7 26.5 10 L24 9 C20 8 15 11 12 19 Z" fill="#dc2626"/><path d="M12 19 C15 11 20 8 24 9 L26.5 10" fill="none" stroke="#b91c1c" stroke-width="1"/><rect x="1" y="17.5" width="14" height="5" rx="2.5" fill="#f8fafc"/><circle cx="26.5" cy="10.5" r="3" fill="#f8fafc"/></svg>
         <div>
           <strong>Leve</strong>
           <small>Launcher</small>
@@ -81,6 +82,9 @@
           <button data-win="close" class="wc-close" title="Fechar" aria-label="Fechar"><svg viewBox="0 0 10 10"><path d="M2 2l6 6M8 2l-6 6" /></svg></button>
         </div>
       </header>
+      <!-- Datas especiais (Natal, Ano Novo): varal de luzinhas e neve. Montados pelo código. -->
+      <div class="season-garland" id="seasonGarland" aria-hidden="true"></div>
+      <div class="season-snow" id="seasonSnow" aria-hidden="true"></div>
 
       <div class="scroller" id="scroller">
         <!-- ========== LOJA ========== -->
@@ -88,6 +92,7 @@
           <div class="hero">
             <h1 id="greeting">Boa noite</h1>
             <p>Apps verificados para deixar o Windows do seu jeito.</p>
+            <div class="season-banner" id="seasonBanner"><span class="sb-art" id="seasonArt"></span><div><strong id="seasonTitle"></strong><span id="seasonText"></span></div><button class="sb-x" id="seasonClose" title="Esconder até a próxima data">×</button></div>
             <label class="hero-search">
               <i data-icon="search"></i>
               <input id="homeSearch" placeholder="Buscar apps, categorias ou funções do Leve…" spellcheck="false" autocomplete="off" />
@@ -199,6 +204,10 @@
                 <button data-loader-opt="random"><span class="seg-swatch random"></span>Aleatória</button>
                 <button data-loader-opt="theme"><span class="seg-swatch theme"></span>Tema</button>
               </div>
+            </div>
+            <div class="setting">
+              <div><strong>Datas especiais</strong><p>No Natal e no Ano Novo, o Leve ganha luzinhas, neve e um cartão no Início sozinho. Depois volta ao normal.</p></div>
+              <div class="season-set"><button class="btn outline" id="seasonXmas">Ver Natal</button><button class="btn outline" id="seasonNewYear">Ver Ano Novo</button><label class="switch"><input type="checkbox" id="setSeason" /><span class="track"></span></label></div>
             </div>
             <div class="setting">
               <div><strong>Botões da janela</strong><p>Bolinhas coloridas à esquerda (macOS) ou ícones à direita (Windows).</p></div>

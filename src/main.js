@@ -195,6 +195,7 @@ ipcMain.handle('store:setPrefs', safe((patch) => {
   if (patch.windowStyle === 'mac' || patch.windowStyle === 'windows') clean.windowStyle = patch.windowStyle;
   if (['light', 'dark', 'system'].includes(patch.theme)) { clean.theme = patch.theme; nativeTheme.themeSource = patch.theme; }
   if (['leve', 'random', 'theme'].includes(patch.loaderColor)) clean.loaderColor = patch.loaderColor;
+  if (['auto', 'off'].includes(patch.season)) clean.season = patch.season;
   if (['auto', 'pt-BR', 'en', 'es', 'fr', 'de', 'it'].includes(patch.lang)) clean.lang = patch.lang;
   const prefs = store.setPrefs(clean);
   if (clean.lang) { L.set(prefs.lang); if (tray) { tray.destroy(); tray = null; } } // menu da bandeja no idioma novo

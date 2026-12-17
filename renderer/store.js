@@ -442,6 +442,83 @@ $$('#loaderSel button').forEach((b) => b.addEventListener('click', async () => {
 }));
 if (window.__leveLoaderMono) $('#aiLoader').classList.add('mono');
 
+// ---------- Datas especiais (Natal e Ano Novo) ----------
+// Natal: 1 a 26/12. Ano Novo: 27/12 a 2/1. Luzinhas, neve, gorro no logo e um cartão no Início.
+const SEASON_ART = {
+  christmas: '<svg viewBox="0 0 40 40"><path d="M20 4 L29 16 H24 L32 26 H25 L33 34 H7 L15 26 H8 L16 16 H11 Z" fill="#bbf7d0"/><rect x="17.5" y="34" width="5" height="4" rx="1" fill="#fde68a"/><circle cx="20" cy="5" r="2.6" fill="#fde047"/><circle cx="16" cy="21" r="1.6" fill="#fca5a5"/><circle cx="24" cy="29" r="1.6" fill="#fca5a5"/><circle cx="21" cy="14" r="1.3" fill="#fff"/></svg>',
+  newyear: '<svg viewBox="0 0 40 40" fill="none" stroke-linecap="round"><g stroke="#fde68a" stroke-width="2"><path d="M20 4v7M20 29v7M4 20h7M29 20h7M8.7 8.7l4.9 4.9M26.4 26.4l4.9 4.9M8.7 31.3l4.9-4.9M26.4 13.6l4.9-4.9"/></g><circle cx="20" cy="20" r="3.5" fill="#facc15"/></svg>'
+};
+function seasonFor(d) {
+  const m = d.getMonth() + 1, day = d.getDate();
+  if (m === 12 && day <= 26) return 'christmas';
+  if ((m === 12 && day >= 27) || (m === 1 && day <= 2)) return 'newyear';
+  return '';
+}
+let seasonPreview = '';
+let seasonPreviewTimer = 0;
+let seasonBuilt = false;
+function buildSeason() {
+  if (seasonBuilt) return;
+  seasonBuilt = true;
+  // Varal: uma lâmpada a cada 40 px, num fio com curvinhas (sobra fio para janelas bem largas).
+  const n = 80;
+  let wire = 'M0,1';
+  for (let i = 0; i < n; i++) wire += ` Q${i * 40 + 20},9 ${i * 40 + 40},1`;
+  $('#seasonGarland').innerHTML = `<svg width="${n * 40}" height="9" viewBox="0 0 ${n * 40} 9"><path d="${wire}"/></svg>` +
+    Array.from({ length: n }, (_, i) => `<i style="left:${i * 40 + 20}px"></i>`).join('');
+  $('#seasonSnow').innerHTML = Array.from({ length: 18 }, (_, i) => {
+    const size = 3 + (i * 7) % 4;
+    return `<i style="left:${(i * 53) % 100}%;width:${size}px;height:${size}px;animation-duration:${11 + (i * 5) % 8}s;animation-delay:-${(i * 2.3) % 14}s"></i>`;
+  }).join('');
+}
+function applySeason() {
+  const now = new Date();
+  const off = (S.prefs && S.prefs.season === 'off') || localStorage.getItem('leve.season') === 'off';
+  const s = seasonPreview || (off ? '' : seasonFor(now));
+  const root = document.documentElement;
+  if ((root.dataset.season || '') !== s) { if (s) root.dataset.season = s; else delete root.dataset.season; }
+  if (!s) return;
+  buildSeason();
+  const year = now.getMonth() === 11 ? now.getFullYear() + 1 : now.getFullYear();
+  root.classList.toggle('season-banner-off', !seasonPreview && localStorage.getItem('leve.seasonBannerOff') === s + year);
+  $('#seasonArt').innerHTML = SEASON_ART[s];
+  if (s === 'christmas') {
+    $('#seasonTitle').textContent = t('Boas festas!');
+    $('#seasonText').textContent = t('O Leve entrou no clima de Natal. Que o seu fim de ano seja leve.');
+  } else if (now.getMonth() === 0) {
+    $('#seasonTitle').textContent = t('Feliz {1}!', year);
+    $('#seasonText').textContent = t('Que o ano novo seja leve.');
+  } else {
+    const ms = new Date(year, 0, 1) - now;
+    const days = Math.ceil(ms / 86400000);
+    $('#seasonTitle').textContent = t('Feliz Ano Novo!');
+    $('#seasonText').textContent = days > 1
+      ? t('Faltam {1} dias para {2}.', days, year)
+      : t('Falta pouco para {1}: {2}.', year, `${Math.floor(ms / 3600000)} h ${Math.floor(ms / 60000) % 60} min`);
+  }
+}
+$('#seasonClose').addEventListener('click', () => {
+  const now = new Date();
+  const s = document.documentElement.dataset.season;
+  localStorage.setItem('leve.seasonBannerOff', s + (now.getMonth() === 11 ? now.getFullYear() + 1 : now.getFullYear()));
+  document.documentElement.classList.add('season-banner-off');
+});
+function previewSeason(k) {
+  seasonPreview = k;
+  clearTimeout(seasonPreviewTimer);
+  seasonPreviewTimer = setTimeout(() => { seasonPreview = ''; applySeason(); }, 15000);
+  applySeason();
+}
+$('#seasonXmas').addEventListener('click', () => previewSeason('christmas'));
+$('#seasonNewYear').addEventListener('click', () => previewSeason('newyear'));
+$('#setSeason').addEventListener('change', async (e) => {
+  const v = e.target.checked ? 'auto' : 'off';
+  localStorage.setItem('leve.season', v);
+  await savePref({ season: v }, e.target.checked ? t('Datas especiais ligadas') : t('Datas especiais desligadas'));
+  applySeason();
+});
+setInterval(applySeason, 30000);
+
 // Idioma: bandeirinhas (só os idiomas 100% traduzidos).
 function paintLangs() {
   const cur = S.prefs.lang || 'auto';
@@ -455,12 +532,14 @@ $('#langFlags').addEventListener('click', async (e) => {
   await savePref({ lang: b.dataset.lang });
   I18N.apply(S.prefs.lang);
   paintLangs();
+  applySeason();
 });
 async function renderSettings() {
   paintLangs();
   applyWindowStyle(S.prefs.windowStyle);
   applyTheme(S.prefs.theme);
   applyLoaderColor(S.prefs.loaderColor);
+  $('#setSeason').checked = S.prefs.season !== 'off';
   $('#setNotify').checked = !!S.prefs.notify;
   $('#setTray').checked = !!S.prefs.tray;
   const r = await leve.settings.get();
@@ -607,6 +686,8 @@ window.startStore = async () => {
   applyWindowStyle(S.prefs.windowStyle);
   applyTheme(S.prefs.theme);
   applyLoaderColor(S.prefs.loaderColor);
+  localStorage.setItem('leve.season', S.prefs.season === 'off' ? 'off' : 'auto');
+  applySeason();
   await loadCatalog(false, 'fast');
   text.textContent = 'Quase lá…';
   refreshInstalled();

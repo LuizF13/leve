@@ -21,7 +21,17 @@
     const f = (n) => Math.round(255 * (l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1))))).toString(16).padStart(2, '0');
     return '#' + f(0) + f(8) + f(4);
   };
-  if (mode === 'random') {
+  // Datas especiais: Natal (1 a 26/12) e Ano Novo (27/12 a 2/1), a não ser que estejam desligadas.
+  const now = new Date();
+  const m = now.getMonth() + 1, day = now.getDate();
+  const season = localStorage.getItem('leve.season') === 'off' ? ''
+    : m === 12 && day <= 26 ? 'christmas'
+    : (m === 12 && day >= 27) || (m === 1 && day <= 2) ? 'newyear' : '';
+  if (season) document.documentElement.dataset.season = season;
+
+  if (season && mode === 'leve') {
+    if (season === 'christmas') set('#f87171', '#15803d'); else set('#fde047', '#a16207');
+  } else if (mode === 'random') {
     const h = Math.floor(Math.random() * 360);
     set(hsl2hex(h, 100, 64), hsl2hex((h + 325) % 360, 72, 42));
   } else if (mode === 'theme') {
