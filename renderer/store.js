@@ -509,6 +509,12 @@ function previewSeason(k) {
   seasonPreviewTimer = setTimeout(() => { seasonPreview = ''; applySeason(); }, 15000);
   applySeason();
 }
+$('#seasonOff').addEventListener('click', async () => {
+  localStorage.setItem('leve.season', 'off');
+  seasonPreview = '';
+  await savePref({ season: 'off' }, t('Datas especiais desligadas'));
+  applySeason();
+});
 $('#seasonXmas').addEventListener('click', () => previewSeason('christmas'));
 $('#seasonNewYear').addEventListener('click', () => previewSeason('newyear'));
 $('#setSeason').addEventListener('change', async (e) => {
