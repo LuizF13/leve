@@ -413,5 +413,12 @@ $('#adminBtn').addEventListener('click', async () => {
   $('#pixCopy').addEventListener('click', async () => { if (!sup || !sup.pix) return; await leve.copyText(sup.pix.code); toast('Pix copiado'); });
   $('#supportIssue').addEventListener('click', () => leve.openExternal('https://github.com/LuizF13/leve/issues/new'));
   $('#supportMail').addEventListener('click', () => { if (sup && sup.support.email) leve.support.mail(sup.support.email); });
-  leve.support.get().then((r) => { if (r.ok && r.data.support.email) $('#supportMail').classList.remove('hidden'); });
+  // "Apoiar o projeto" só aparece quando há uma forma de apoio configurada no apoio.json (Pix ou link)
+// e ela não foi escondida lá ("apoiar": false).
+leve.support.get().then((r) => {
+  const d = r.ok ? r.data : null;
+  const show = !!d && !(d.raw && d.raw.apoiar === false) && !!(d.pix || d.links.length);
+  $('#supportCardApoio').classList.toggle('hidden', !show);
+  if (d && d.support.email) $('#supportMail').classList.remove('hidden');
+});
 })();
