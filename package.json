@@ -1,7 +1,7 @@
 {
   "name": "leve",
   "productName": "Leve",
-  "version": "1.4.8",
+  "version": "1.4.9",
   "description": "Leve - otimizador simples: feche apps, controle a inicialização e desinstale programas.",
   "main": "src/main.js",
   "author": "Leve",

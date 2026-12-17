@@ -677,7 +677,7 @@ html[data-season="newyear"] .season-snow i:nth-child(3n + 1) { background: #38bd
 
 /* Gorro de Papai Noel no logo. */
 .brand { position: relative; }
-.season-hat { position: absolute; left: 14px; top: -11px; width: 30px; height: 24px; transform: rotate(-14deg); z-index: 2; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.2)); }
+.season-hat { position: absolute; left: 9px; top: -9px; width: 34px; height: 28px; transform: rotate(-18deg); z-index: 2; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.2)); }
 
 /* Cartão no Início. */
 .season-banner {
