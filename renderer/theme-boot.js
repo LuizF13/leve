@@ -1,8 +1,9 @@
 // Roda antes da página aparecer: aplica o tema e a cor do carregamento salvos, sem piscar.
 (function () {
   const theme = localStorage.getItem('leve.theme') || 'light';
-  const dark = theme === 'dark' || (theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  const dark = theme === 'dark' || theme === 'neon' || (theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
   document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  if (theme === 'neon') document.documentElement.dataset.skin = 'neon';
 
   // Cor do loader: "leve" (azul e violeta), "random" (uma cor nova a cada abertura) ou "theme" (cinza do tema).
   const mode = localStorage.getItem('leve.loaderColor') || 'leve';
@@ -29,7 +30,9 @@
     : (m === 12 && day >= 27) || (m === 1 && day <= 2) ? 'newyear' : '';
   if (season) document.documentElement.dataset.season = season;
 
-  if (season && mode === 'leve') {
+  if (theme === 'neon' && mode === 'leve') {
+    set('#ff3d8b', '#7c3aed');
+  } else if (season && mode === 'leve') {
     if (season === 'christmas') set('#f87171', '#15803d'); else set('#fde047', '#a16207');
   } else if (mode === 'random') {
     const h = Math.floor(Math.random() * 360);

@@ -421,8 +421,9 @@ const darkQuery = window.matchMedia('(prefers-color-scheme: dark)');
 function applyTheme(theme) {
   theme = theme || 'light';
   localStorage.setItem('leve.theme', theme);
-  const dark = theme === 'dark' || (theme === 'system' && darkQuery.matches);
+  const dark = theme === 'dark' || theme === 'neon' || (theme === 'system' && darkQuery.matches);
   document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  if (theme === 'neon') document.documentElement.dataset.skin = 'neon'; else delete document.documentElement.dataset.skin;
   $$('#themeSel button').forEach((b) => b.classList.toggle('on', b.dataset.themeOpt === theme));
 }
 darkQuery.addEventListener('change', () => { if ((S.prefs.theme || 'light') === 'system') applyTheme('system'); });

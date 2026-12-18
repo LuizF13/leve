@@ -701,3 +701,51 @@ html[data-season].season-banner-off .season-banner { display: none; }
 .season-set { display: flex; align-items: center; gap: 8px; flex: none; }
 .season-banner .sb-off { margin-left: auto; flex: none; height: 32px; padding: 0 12px; border-radius: 999px; font-size: 13px; font-weight: 500; color: #fff; background: rgba(255, 255, 255, 0.16); }
 .season-banner .sb-off:hover { background: rgba(255, 255, 255, 0.26); }
+
+/* ---------- Tema Neon: noite de verão em Miami (rosa, laranja, roxo e ciano) ---------- */
+.seg-swatch.neon { background: linear-gradient(135deg, #ff3d8b, #ff9a3c 50%, #7c3aed); }
+html[data-skin="neon"] {
+  --canvas: #0d0618;
+  --paper: #1a0f2e;
+  --surface-alt: #140a25;
+  --ink: #fff1f8;
+  --ink-soft: #f5e1f0;
+  --mid: #b9a2d1;
+  --hair: #33204f;
+  --ember: #ff4d6d;
+  --neon-pink: #ff3d8b;
+  --neon-orange: #ff9a3c;
+  --neon-purple: #7c3aed;
+  --neon-cyan: #22d3ee;
+  --shadow-card: 0 0 0 1px rgba(255, 61, 139, 0.16), 0 6px 24px rgba(124, 58, 237, 0.18);
+  --on-ink: #ffffff;
+  --on-ink-mid: #ffd6e8;
+  --ink-hover: #ff5a9e;
+  --ghost-hover: #2a1846;
+  --track-off: #3a2758;
+  --sidebar-bg: rgba(20, 9, 38, 0.82);
+  --topbar-bg: rgba(13, 6, 24, 0.82);
+  --thumb: #4b2f73;
+  --thumb-hover: #7c3aed;
+  --focus: #ff3d8b;
+  --hover-tint: rgba(255, 61, 139, 0.08);
+  --hover-tint-strong: rgba(255, 61, 139, 0.16);
+}
+html[data-skin="neon"] .content {
+  background:
+    radial-gradient(1200px 520px at 85% 110%, rgba(255, 154, 60, 0.22), transparent 60%),
+    radial-gradient(900px 500px at 10% 105%, rgba(255, 61, 139, 0.2), transparent 60%),
+    radial-gradient(800px 420px at 60% -10%, rgba(124, 58, 237, 0.25), transparent 60%),
+    #0d0618;
+}
+html[data-skin="neon"] .btn.primary { background: linear-gradient(100deg, var(--neon-pink), var(--neon-orange)); color: #fff; box-shadow: 0 4px 18px rgba(255, 61, 139, 0.35); }
+html[data-skin="neon"] .btn.primary:hover { background: linear-gradient(100deg, #ff5a9e, #ffad5c); }
+html[data-skin="neon"] .nav.active { background: linear-gradient(90deg, rgba(255, 61, 139, 0.22), rgba(124, 58, 237, 0.12)); box-shadow: inset 2px 0 0 var(--neon-pink), 0 0 18px rgba(255, 61, 139, 0.15); }
+html[data-skin="neon"] .nav.active i { color: var(--neon-pink); }
+html[data-skin="neon"] .hero h1 { background: linear-gradient(90deg, #ff3d8b, #ff9a3c 55%, #ffd36e); -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none; }
+html[data-skin="neon"] .switch input:checked + .track { background: linear-gradient(90deg, var(--neon-pink), var(--neon-purple)); }
+html[data-skin="neon"] .switch input:checked + .track::after { background: #fff; }
+html[data-skin="neon"] .segmented button.on { background: linear-gradient(100deg, rgba(255, 61, 139, 0.9), rgba(255, 154, 60, 0.9)); color: #fff; }
+html[data-skin="neon"] .card:hover { box-shadow: 0 0 0 1px rgba(255, 61, 139, 0.32), 0 8px 28px rgba(255, 61, 139, 0.16); }
+html[data-skin="neon"] .hero-search:focus-within { box-shadow: 0 0 0 1px var(--neon-pink), 0 0 24px rgba(255, 61, 139, 0.25); }
+html[data-skin="neon"] ::selection { background: rgba(255, 61, 139, 0.45); }

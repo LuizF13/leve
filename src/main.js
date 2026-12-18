@@ -45,7 +45,7 @@ app.commandLine.appendSwitch('disable-features', 'SpareRendererForSitePerProcess
 
 function createWindow() {
   // Tema escolhido nas Configurações (claro, escuro ou do sistema); também deixa o vidro da janela na cor certa.
-  nativeTheme.themeSource = ['light', 'dark', 'system'].includes(store.getPrefs().theme) ? store.getPrefs().theme : 'light';
+  nativeTheme.themeSource = store.getPrefs().theme === 'neon' ? 'dark' : ['light', 'dark', 'system'].includes(store.getPrefs().theme) ? store.getPrefs().theme : 'light';
   win = new BrowserWindow({
     width: 1080,
     height: 700,
@@ -193,7 +193,7 @@ ipcMain.handle('store:setPrefs', safe((patch) => {
   if (Array.isArray(patch.interests)) clean.interests = patch.interests.map(String).slice(0, 10);
   for (const k of ['onboarded', 'notify', 'tray']) if (typeof patch[k] === 'boolean') clean[k] = patch[k];
   if (patch.windowStyle === 'mac' || patch.windowStyle === 'windows') clean.windowStyle = patch.windowStyle;
-  if (['light', 'dark', 'system'].includes(patch.theme)) { clean.theme = patch.theme; nativeTheme.themeSource = patch.theme; }
+  if (['light', 'dark', 'system', 'neon'].includes(patch.theme)) { clean.theme = patch.theme; nativeTheme.themeSource = patch.theme === 'neon' ? 'dark' : patch.theme; }
   if (['leve', 'random', 'theme'].includes(patch.loaderColor)) clean.loaderColor = patch.loaderColor;
   if (['auto', 'off'].includes(patch.season)) clean.season = patch.season;
   if (['auto', 'pt-BR', 'en', 'es', 'fr', 'de', 'it'].includes(patch.lang)) clean.lang = patch.lang;
