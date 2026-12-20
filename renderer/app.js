@@ -401,6 +401,11 @@ $('#adminBtn').addEventListener('click', async () => {
     $('#supportEmpty').classList.toggle('hidden', has);
     $('#supportPix').classList.toggle('hidden', !sup.pix);
     if (sup.pix) $('#pixQr').src = sup.pix.qr;
+    const isLink = !!(sup.pix && sup.pix.link);
+    $('#pixBankTxt').classList.toggle('hidden', isLink);
+    $('#pixCopy').classList.toggle('hidden', isLink);
+    $('#pixLinkTxt').classList.toggle('hidden', !isLink);
+    $('#pixOpen').classList.toggle('hidden', !isLink);
     $('#supportLinks').innerHTML = sup.links.map((l, i) => `<button class="support-link" data-i="${i}"><b>${esc(l.title)}</b>${l.desc ? `<span>${esc(l.desc)}</span>` : ''}</button>`).join('');
     $('#supportMail').classList.toggle('hidden', !sup.support.email);
   }
@@ -410,6 +415,7 @@ $('#adminBtn').addEventListener('click', async () => {
     if (open) loadSupport();
   });
   $('#supportLinks').addEventListener('click', (e) => { const b = e.target.closest('[data-i]'); if (b && sup) leve.openExternal(sup.links[Number(b.dataset.i)].url); });
+  $('#pixOpen').addEventListener('click', () => { if (sup && sup.pix && sup.pix.link) leve.openExternal(sup.pix.link); });
   $('#pixCopy').addEventListener('click', async () => { if (!sup || !sup.pix) return; await leve.copyText(sup.pix.code); toast('Pix copiado'); });
   $('#supportIssue').addEventListener('click', () => leve.openExternal('https://github.com/LuizF13/leve/issues/new'));
   $('#supportMail').addEventListener('click', () => { if (sup && sup.support.email) leve.support.mail(sup.support.email); });
