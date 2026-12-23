@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-12-23T06:04:57.319Z",
+  "updated": "2026-12-23T13:53:08.179Z",
   "categories": [
     {
       "id": "ilha",
@@ -66,7 +66,7 @@
         "owner": "LuizF13",
         "ownerType": "User",
         "archived": false,
-        "pushed": "2026-12-22T23:10:33Z"
+        "pushed": "2026-12-23T06:04:58Z"
       },
       "stats": {
         "downloads": 38
@@ -171,7 +171,7 @@
       "detect": "^Windhawk",
       "issue": null,
       "repoInfo": {
-        "stars": 10742,
+        "stars": 10749,
         "license": "GPL-3.0",
         "owner": "ramensoftware",
         "ownerType": "Organization",
@@ -180,7 +180,7 @@
       },
       "iconFallback": "https://github.com/ramensoftware.png?size=128",
       "stats": {
-        "downloads": 8716027
+        "downloads": 8723887
       },
       "latest": {
         "version": "1.7.3",
@@ -223,7 +223,7 @@
       "detect": "^Lively Wallpaper",
       "issue": null,
       "repoInfo": {
-        "stars": 20566,
+        "stars": 20572,
         "license": "GPL-3.0",
         "owner": "lively-community",
         "ownerType": "Organization",
@@ -232,7 +232,7 @@
       },
       "iconFallback": "https://github.com/lively-community.png?size=128",
       "stats": {
-        "downloads": 18409609
+        "downloads": 18415259
       },
       "latest": {
         "version": "2.2.1.0",
@@ -274,7 +274,7 @@
       "detect": "^TranslucentTB",
       "issue": null,
       "repoInfo": {
-        "stars": 21267,
+        "stars": 21272,
         "license": "GPL-3.0",
         "owner": "TranslucentTB",
         "ownerType": "Organization",
@@ -283,7 +283,7 @@
       },
       "iconFallback": "https://github.com/TranslucentTB.png?size=128",
       "stats": {
-        "downloads": 56967478
+        "downloads": 56987628
       },
       "latest": {
         "version": "2026.4",
@@ -326,16 +326,16 @@
       "detect": "^PowerToys",
       "issue": null,
       "repoInfo": {
-        "stars": 142779,
+        "stars": 142812,
         "license": "MIT",
         "owner": "microsoft",
         "ownerType": "Organization",
         "archived": false,
-        "pushed": "2026-12-23T06:03:49Z"
+        "pushed": "2026-12-23T13:39:37Z"
       },
       "iconFallback": "https://github.com/microsoft.png?size=128",
       "stats": {
-        "downloads": 31132042
+        "downloads": 29860221
       },
       "latest": {
         "version": "0.103.3551",
@@ -378,7 +378,7 @@
       "detect": "^Flow Launcher",
       "issue": null,
       "repoInfo": {
-        "stars": 16419,
+        "stars": 16426,
         "license": "MIT",
         "owner": "Flow-Launcher",
         "ownerType": "Organization",
@@ -387,7 +387,7 @@
       },
       "iconFallback": "https://github.com/Flow-Launcher.png?size=128",
       "stats": {
-        "downloads": 1208027
+        "downloads": 1208633
       },
       "latest": {
         "version": "2.1.4",
@@ -430,16 +430,16 @@
       "detect": "^Rainmeter",
       "issue": null,
       "repoInfo": {
-        "stars": 6269,
+        "stars": 6270,
         "license": "GPL-2.0",
         "owner": "rainmeter",
         "ownerType": "Organization",
         "archived": false,
-        "pushed": "2026-12-23T05:56:33Z"
+        "pushed": "2026-12-23T06:11:47Z"
       },
       "iconFallback": "https://github.com/rainmeter.png?size=128",
       "stats": {
-        "downloads": 67453089
+        "downloads": 67477029
       },
       "latest": {
         "version": "5.0.1.5402",
@@ -498,7 +498,7 @@
         "note": "Feche o Spotify antes de rodar. O Spicetify pede para NÃO rodar como administrador, e o Leve já abre sem administrador."
       },
       "repoInfo": {
-        "stars": 25988,
+        "stars": 25994,
         "license": "LGPL-2.1",
         "owner": "spicetify",
         "ownerType": "Organization",
@@ -507,7 +507,7 @@
       },
       "iconFallback": "https://github.com/spicetify.png?size=128",
       "stats": {
-        "downloads": 2152748
+        "downloads": 2156187
       },
       "latest": {
         "version": "2.46.7",
