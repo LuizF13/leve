@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-12-26T13:10:19.347Z",
+  "updated": "2026-12-26T21:53:10.646Z",
   "categories": [
     {
       "id": "ilha",
@@ -66,7 +66,7 @@
         "owner": "LuizF13",
         "ownerType": "User",
         "archived": false,
-        "pushed": "2026-12-26T05:57:07Z"
+        "pushed": "2026-12-26T13:10:20Z"
       },
       "stats": {
         "downloads": 38
@@ -171,7 +171,7 @@
       "detect": "^Windhawk",
       "issue": null,
       "repoInfo": {
-        "stars": 10827,
+        "stars": 10837,
         "license": "GPL-3.0",
         "owner": "ramensoftware",
         "ownerType": "Organization",
@@ -180,7 +180,7 @@
       },
       "iconFallback": "https://github.com/ramensoftware.png?size=128",
       "stats": {
-        "downloads": 8800087
+        "downloads": 8813028
       },
       "latest": {
         "version": "1.7.3",
@@ -223,7 +223,7 @@
       "detect": "^Lively Wallpaper",
       "issue": null,
       "repoInfo": {
-        "stars": 20607,
+        "stars": 20611,
         "license": "GPL-3.0",
         "owner": "lively-community",
         "ownerType": "Organization",
@@ -232,7 +232,7 @@
       },
       "iconFallback": "https://github.com/lively-community.png?size=128",
       "stats": {
-        "downloads": 18460362
+        "downloads": 18466836
       },
       "latest": {
         "version": "2.2.1.0",
@@ -274,7 +274,7 @@
       "detect": "^TranslucentTB",
       "issue": null,
       "repoInfo": {
-        "stars": 21293,
+        "stars": 21296,
         "license": "GPL-3.0",
         "owner": "TranslucentTB",
         "ownerType": "Organization",
@@ -283,7 +283,7 @@
       },
       "iconFallback": "https://github.com/TranslucentTB.png?size=128",
       "stats": {
-        "downloads": 57161702
+        "downloads": 57183676
       },
       "latest": {
         "version": "2026.4",
@@ -326,16 +326,16 @@
       "detect": "^PowerToys",
       "issue": null,
       "repoInfo": {
-        "stars": 143030,
+        "stars": 143052,
         "license": "MIT",
         "owner": "microsoft",
         "ownerType": "Organization",
         "archived": false,
-        "pushed": "2026-12-26T05:47:15Z"
+        "pushed": "2026-12-26T16:57:08Z"
       },
       "iconFallback": "https://github.com/microsoft.png?size=128",
       "stats": {
-        "downloads": 33540197
+        "downloads": 33587088
       },
       "latest": {
         "version": "0.103.3551",
@@ -378,7 +378,7 @@
       "detect": "^Flow Launcher",
       "issue": null,
       "repoInfo": {
-        "stars": 16451,
+        "stars": 16454,
         "license": "MIT",
         "owner": "Flow-Launcher",
         "ownerType": "Organization",
@@ -387,7 +387,7 @@
       },
       "iconFallback": "https://github.com/Flow-Launcher.png?size=128",
       "stats": {
-        "downloads": 1213380
+        "downloads": 1214068
       },
       "latest": {
         "version": "2.1.4",
@@ -430,7 +430,7 @@
       "detect": "^Rainmeter",
       "issue": null,
       "repoInfo": {
-        "stars": 6278,
+        "stars": 6279,
         "license": "GPL-2.0",
         "owner": "rainmeter",
         "ownerType": "Organization",
@@ -439,7 +439,7 @@
       },
       "iconFallback": "https://github.com/rainmeter.png?size=128",
       "stats": {
-        "downloads": 67384409
+        "downloads": 67413686
       },
       "latest": {
         "version": "5.0.2.5423",
@@ -498,7 +498,7 @@
         "note": "Feche o Spotify antes de rodar. O Spicetify pede para NÃO rodar como administrador, e o Leve já abre sem administrador."
       },
       "repoInfo": {
-        "stars": 26025,
+        "stars": 26029,
         "license": "LGPL-2.1",
         "owner": "spicetify",
         "ownerType": "Organization",
@@ -507,7 +507,7 @@
       },
       "iconFallback": "https://github.com/spicetify.png?size=128",
       "stats": {
-        "downloads": 2191961
+        "downloads": 2196627
       },
       "latest": {
         "version": "2.46.7",
