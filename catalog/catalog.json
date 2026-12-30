@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-12-29T20:00:00.217Z",
+  "updated": "2026-12-30T06:34:28.390Z",
   "categories": [
     {
       "id": "ilha",
@@ -66,7 +66,7 @@
         "owner": "LuizF13",
         "ownerType": "User",
         "archived": false,
-        "pushed": "2026-12-29T07:12:44Z"
+        "pushed": "2026-12-29T20:00:01Z"
       },
       "stats": {
         "downloads": 38
@@ -171,7 +171,7 @@
       "detect": "^Windhawk",
       "issue": null,
       "repoInfo": {
-        "stars": 10904,
+        "stars": 10916,
         "license": "GPL-3.0",
         "owner": "ramensoftware",
         "ownerType": "Organization",
@@ -180,7 +180,7 @@
       },
       "iconFallback": "https://github.com/ramensoftware.png?size=128",
       "stats": {
-        "downloads": 8893676
+        "downloads": 8903162
       },
       "latest": {
         "version": "1.7.3",
@@ -223,7 +223,7 @@
       "detect": "^Lively Wallpaper",
       "issue": null,
       "repoInfo": {
-        "stars": 20651,
+        "stars": 20652,
         "license": "GPL-3.0",
         "owner": "lively-community",
         "ownerType": "Organization",
@@ -232,7 +232,7 @@
       },
       "iconFallback": "https://github.com/lively-community.png?size=128",
       "stats": {
-        "downloads": 18510323
+        "downloads": 18515582
       },
       "latest": {
         "version": "2.2.1.0",
@@ -274,7 +274,7 @@
       "detect": "^TranslucentTB",
       "issue": null,
       "repoInfo": {
-        "stars": 21329,
+        "stars": 21330,
         "license": "GPL-3.0",
         "owner": "TranslucentTB",
         "ownerType": "Organization",
@@ -283,7 +283,7 @@
       },
       "iconFallback": "https://github.com/TranslucentTB.png?size=128",
       "stats": {
-        "downloads": 57356006
+        "downloads": 57380791
       },
       "latest": {
         "version": "2026.4",
@@ -326,16 +326,16 @@
       "detect": "^PowerToys",
       "issue": null,
       "repoInfo": {
-        "stars": 143223,
+        "stars": 143244,
         "license": "MIT",
         "owner": "microsoft",
         "ownerType": "Organization",
         "archived": false,
-        "pushed": "2026-12-29T19:26:52Z"
+        "pushed": "2026-12-30T06:26:48Z"
       },
       "iconFallback": "https://github.com/microsoft.png?size=128",
       "stats": {
-        "downloads": 32023742
+        "downloads": 32108723
       },
       "latest": {
         "version": "0.103.3622",
@@ -383,11 +383,11 @@
         "owner": "Flow-Launcher",
         "ownerType": "Organization",
         "archived": false,
-        "pushed": "2026-12-28T12:38:17Z"
+        "pushed": "2026-12-29T22:09:10Z"
       },
       "iconFallback": "https://github.com/Flow-Launcher.png?size=128",
       "stats": {
-        "downloads": 1218763
+        "downloads": 1219384
       },
       "latest": {
         "version": "2.1.4",
@@ -430,16 +430,16 @@
       "detect": "^Rainmeter",
       "issue": null,
       "repoInfo": {
-        "stars": 6292,
+        "stars": 6296,
         "license": "GPL-2.0",
         "owner": "rainmeter",
         "ownerType": "Organization",
         "archived": false,
-        "pushed": "2026-12-28T19:59:25Z"
+        "pushed": "2026-12-29T23:08:23Z"
       },
       "iconFallback": "https://github.com/rainmeter.png?size=128",
       "stats": {
-        "downloads": 67723844
+        "downloads": 67762860
       },
       "latest": {
         "version": "5.0.3.5430",
@@ -498,16 +498,16 @@
         "note": "Feche o Spotify antes de rodar. O Spicetify pede para NÃO rodar como administrador, e o Leve já abre sem administrador."
       },
       "repoInfo": {
-        "stars": 26056,
+        "stars": 26057,
         "license": "LGPL-2.1",
         "owner": "spicetify",
         "ownerType": "Organization",
         "archived": false,
-        "pushed": "2026-12-22T06:57:59Z"
+        "pushed": "2026-12-29T21:18:42Z"
       },
       "iconFallback": "https://github.com/spicetify.png?size=128",
       "stats": {
-        "downloads": 2227313
+        "downloads": 2232216
       },
       "latest": {
         "version": "2.46.7",
